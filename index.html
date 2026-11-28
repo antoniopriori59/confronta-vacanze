@@ -49,8 +49,11 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .note{font-size:13px;color:var(--mute);margin:0}
 .cta{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--cor);color:#fff;font-weight:700;text-decoration:none}
 .cta:hover{background:var(--cor2)}
+.lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.altn{display:none;font-size:13px;color:var(--mute);margin-top:6px}
+.price.alt .big{font-size:22px;color:var(--mute)}.price.alt .altn{display:block}
 .ol{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--lag);text-decoration:underline}
-.best .ol{color:var(--cor2)}
+
 .cta[aria-disabled=true]{background:var(--s0);color:var(--mute);pointer-events:none}
 .price{padding:14px 18px 4px}
 .big{font:800 34px/1 Manrope,sans-serif;white-space:nowrap}
@@ -97,7 +100,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
       <div><label for="data">Data di partenza</label><input type="date" id="data" required></div>
       <div><label for="notti">Notti</label><select id="notti"></select></div>
       <div><label for="adulti">Adulti</label><select id="adulti"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-      <button class="go" type="submit">Confronta</button>
+      <button class="go" type="submit">Ricerca</button>
     </form>
   </div>
 </header>
@@ -194,90 +197,90 @@ const RIL={data:'28 novembre 2026',cond:'2 adulti, 7 notti, volo da Milano Malpe
 const BAG='bagaglio in stiva da aggiungere';
 const PREZZI={
  sharm:{
-  'Alpitour':{h:'Bravo Smart Grand Plaza Resort',d:'17-24 gennaio',p:1324,x:'Tutto incluso, bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Amwaj Oyoun Beach Resort',d:'17-24 gennaio',p:852,x:'Hard all inclusive, trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Bravo Smart Grand Plaza Resort',d:'17-24 gennaio',p:1324,x:'Tutto incluso, trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Amwaj Oyoun Beach Resort',d:'17-24 gennaio',p:852,x:'Hard all inclusive, trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Sharm',d:'6-13 gennaio',p:1752.94,x:'All inclusive; prezzo più basso di gennaio'},
   'Futura':{h:'Futura Club Invidia Coral Beach Tiran',d:'dal 17 gennaio, 7 notti',p:1310,x:'Hard all inclusive'},
   'Valtur':{h:'Reef Oasis Blue Bay',d:'dal 17 gennaio, 7 notti',p:1756,x:'Villaggio Valtur'},
-  'Francorosso':{h:'Seaclub Grand Rotana Resort & Spa',d:'17-24 gennaio',p:1530,x:'Bagagli e trasferimenti inclusi'}},
+  'Francorosso':{h:'Seaclub Grand Rotana Resort & Spa',d:'17-24 gennaio',p:1530,x:'Trasferimenti inclusi'}},
  marsa:{
-  'Alpitour':{h:'Alpiclub Sataya Resort',d:'17-24 gennaio',p:1258,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Wady Lahmy Azur Beach Resort',d:'17-24 gennaio',p:805,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Alpiclub Sataya Resort',d:'17-24 gennaio',p:1258,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Wady Lahmy Azur Beach Resort',d:'17-24 gennaio',p:805,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Emerald Lagoon',d:'9-16 gennaio',p:1752.94,x:'All inclusive; prezzo più basso di gennaio'},
   'Futura':{h:'Futura Club Royal Brayka',d:'17-24 gennaio',p:1376,x:'Futura Club'},
   'Valtur':{h:'Reef Oasis Suakin Resort',d:'dal 17 gennaio, 7 notti',p:1516,x:'Villaggio Valtur'},
-  'Francorosso':{h:'Seaclub Gorgonia Beach Resort',d:'17-24 gennaio',p:1633,x:'Bagagli e trasferimenti inclusi'}},
+  'Francorosso':{h:'Seaclub Sentido Akassia Beach',d:'17-24 gennaio',p:1406,x:'Trasferimenti inclusi'}},
  hurghada:{
-  'Alpitour':{h:'Sentido Caribbean World Resort',d:'17-24 gennaio',p:1789,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Sheraton Soma Bay Resort',d:'17-24 gennaio',p:2348,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Flow Specturm Resort',d:'17-24 gennaio',p:1042,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Sentido Caribbean World Resort',d:'17-24 gennaio',p:1789,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Sheraton Soma Bay Resort',d:'17-24 gennaio',p:2348,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Flow Specturm Resort',d:'17-24 gennaio',p:1042,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub The V Luxury',d:'10-17 gennaio',p:1915.28,x:'Prezzo più basso di gennaio'}},
  kenya:{
-  'Alpitour':{h:'Diamonds Leisure Beach & Golf (Diani)',d:'24-31 gennaio',p:3622,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclub Kole Kole Beach Resort (Diani)',d:'24-31 gennaio',p:3445,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'The One Watamu Bay Beach Resort',d:'24-31 gennaio',p:2329,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Diamonds Malindi',d:'24-31 gennaio',p:3513,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Kole Kole Beach Resort (Diani)',d:'24-31 gennaio',p:3445,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'The One Watamu Bay Beach Resort',d:'24-31 gennaio',p:2329,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Crystal Bay (Watamu)',d:'13-21 gennaio',p:4646.76,x:'Prezzo più basso di gennaio'},
   'Futura':{h:'Futura Club Twiga',d:'20-28 gennaio',p:3840,x:'Futura Club'}},
  maldive:{
-  'Alpitour':{h:"Bravo Premium Alimatha'",d:'29 gennaio - 6 febbraio',p:6411,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclub Sandies Bathala Resort',d:'29 gennaio - 6 febbraio',p:7231,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Somerset Hotel',d:'29 gennaio - 6 febbraio',p:4135,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:"Bravo Premium Alimatha'",d:'29 gennaio - 6 febbraio',p:6411,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Dhiggiri',d:'1-9 febbraio',p:7065,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Somerset Hotel',d:'28 gennaio - 5 febbraio',p:3231,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Gangehi Island Resort & Spa',d:'8-16 gennaio',p:7076.16,x:'Prezzo più basso di gennaio'}},
  capoverde:{
-  'Alpitour':{h:'Bravo Praia de Chaves (Boa Vista)',d:'10-17 marzo',p:2161,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclub Royal Horizon Beijo Mansao Ponta Sino (Sal)',d:'10-17 marzo',p:2862,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Ouril Agueda Hotel (Sal)',d:'10-17 marzo',p:1511,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Bravo Praia de Chaves (Boa Vista)',d:'10-17 marzo',p:2161,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Riu Touareg (Boa Vista)',d:'10-17 marzo',p:2775,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Hotel Dunas De Sal (Sal)',d:'9-16 marzo',p:1329,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Occidental Boa Vista Beach',d:'3-10 marzo',p:2974.66,x:'Prezzo più basso di marzo'}},
  mauritius:{
-  'Alpitour':{h:'Bravo Mauricia',d:'9-17 maggio',p:3948,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclubstyle Canonnier Beachcomber Golf Resort & Spa',d:'9-17 maggio',p:4800,x:'Bagagli e trasferimenti inclusi'},
+  'Alpitour':{h:'Bravo Mauricia',d:'9-17 maggio',p:3948,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclubstyle Canonnier Beachcomber Golf Resort & Spa',d:'9-17 maggio',p:4800,x:'Trasferimenti inclusi'},
   'Eden Viaggi':{h:'Le Palmiste Resort & Spa',d:'9-17 maggio',p:3281,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Villas Caroline',d:'2-10 maggio',p:4858.74,x:'Prezzo più basso di maggio'}},
  seychelles:{
-  'Alpitour':{h:"Cote D'Or Lodge (Praslin)",d:'24 gennaio - 1 febbraio',p:5148,x:'Bagagli e trasferimenti inclusi'}},
+  'Alpitour':{h:"Cote D'Or Lodge (Praslin)",d:'24 gennaio - 1 febbraio',p:5148,x:'Trasferimenti inclusi'}},
  madagascar:{
-  'Alpitour':{h:'Alpiclub Amarina (Nosy Be)',d:'11-19 maggio',p:4586,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclub Royal Andilana Resort & Spa',d:'11-19 maggio',p:4982,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Andilana Belvedere Hotel',d:'11-19 maggio',p:3895,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Alpiclub Amarina (Nosy Be)',d:'11-19 maggio',p:4586,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Royal Andilana Resort & Spa',d:'11-19 maggio',p:4982,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Andilana Belvedere Hotel',d:'11-19 maggio',p:3895,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Palm Beach & SPA (Nosy Be)',d:'11-19 maggio',p:4015.06,x:'Prezzo più basso di maggio'}},
  zanzibar:{
-  'Alpitour':{h:'Bravo Smart Palumbo Mnemba View Resort',d:'24-31 gennaio',p:3340,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Searesort Diamonds Mapenzi Beach',d:'24-31 gennaio',p:4230,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Blu Marlin Beach Resort',d:'23-31 gennaio',p:2972,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Bravo Smart Palumbo Mnemba View Resort',d:'24-31 gennaio',p:3340,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Searesort Diamonds Mapenzi Beach',d:'24-31 gennaio',p:4230,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Blu Marlin Beach Resort',d:'23-31 gennaio',p:2972,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Zanzibar Village',d:'9-17 gennaio',p:4918.76,x:'Prezzo più basso di gennaio'}},
  marocco:{
-  'Alpitour':{h:'Searesort Kenzi Agdal Medina (Marrakech)',d:'24-31 gennaio',p:2866,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Kasbah Le Mirage & Spa',d:'24-31 gennaio',p:868,x:'Trasferimenti inclusi; '+BAG}},
+  'Alpitour':{h:'Tour Tra Dune e Medine',d:'24-31 gennaio',p:2005,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Kasbah Le Mirage & Spa',d:'24-31 gennaio',p:868,x:'Trasferimenti inclusi'}},
  fuerteventura:{
-  'Alpitour':{h:'Alpiclub SBH Monica Beach Resort',d:'31 gennaio - 7 febbraio',p:1943,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Searesort Alua Suites Fuerteventura',d:'31 gennaio - 7 febbraio',p:2564,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Appartamenti Maxorata Beach',d:'31 gennaio - 7 febbraio',p:1439,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Alpiclub SBH Monica Beach Resort',d:'31 gennaio - 7 febbraio',p:1943,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Searesort Alua Suites Fuerteventura',d:'31 gennaio - 7 febbraio',p:2564,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Appartamenti Caybeach Caleta',d:'30 gennaio - 6 febbraio',p:1204,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Jandia',d:'10-17 gennaio',p:2049.54,x:'Prezzo più basso di gennaio'}},
  tenerife:{
-  'Alpitour':{h:'Alpiclub Jacaranda',d:'31 gennaio - 7 febbraio',p:1851,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Searesort Hovima Suites Costa Adeje',d:'31 gennaio - 7 febbraio',p:2502,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Coral Teide Mar Aparthotel',d:'31 gennaio - 7 febbraio',p:1027,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Alpiclub Jacaranda',d:'31 gennaio - 7 febbraio',p:1851,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Searesort Hovima Suites Costa Adeje',d:'31 gennaio - 7 febbraio',p:2502,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Coral Teide Mar Aparthotel',d:'31 gennaio - 7 febbraio',p:1027,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Experience Veraclub Gala',d:'10-17 gennaio',p:2331.2,x:'Prezzo più basso di gennaio'}},
  lanzarote:{
-  'Alpitour':{h:'Alpiselect THB Tropical Island',d:'30 gennaio - 6 febbraio',p:1494,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Aequora Lanzarote Suites',d:'30 gennaio - 6 febbraio',p:2099,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Bluesea Costa Teguise Garden',d:'30 gennaio - 6 febbraio',p:1277,x:'Trasferimenti inclusi; '+BAG}},
+  'Alpitour':{h:'Alpiselect THB Tropical Island',d:'30 gennaio - 6 febbraio',p:1494,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Aequora Lanzarote Suites',d:'30 gennaio - 6 febbraio',p:2099,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Bluesea Costa Teguise Garden',d:'30 gennaio - 6 febbraio',p:1277,x:'Trasferimenti inclusi'}},
  grancanaria:{
-  'Alpitour':{h:'Alpiselect Abora Continental by Lopesan',d:'5-12 febbraio',p:2102,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:"Searesort Barceló Margaritas",d:'5-12 febbraio',p:2271,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Appartamenti Turbo Club',d:'5-12 febbraio',p:1572,x:'Trasferimenti inclusi; '+BAG}},
+  'Alpitour':{h:'Alpiselect Abora Continental by Lopesan',d:'5-12 febbraio',p:2102,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:"Searesort Barceló Margaritas",d:'5-12 febbraio',p:2271,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Appartamenti Caybeach Princess',d:'4-11 febbraio',p:1521,x:'Trasferimenti inclusi'}},
  tunisia:{
-  'Alpitour':{h:'Alpiclub Telemaque (Djerba)',d:'17-24 maggio',p:1134,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclub Nour Palace',d:'17-24 maggio',p:1229,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Golden Tulip President Hotel',d:'17-24 maggio',p:782,x:'Trasferimenti inclusi; '+BAG}},
+  'Alpitour':{h:'Alpiclub Telemaque (Djerba)',d:'17-24 maggio',p:1134,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Nour Palace',d:'17-24 maggio',p:1229,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Golden Tulip President Hotel',d:'17-24 maggio',p:782,x:'Trasferimenti inclusi'}},
  messico:{
-  'Alpitour':{h:'HM Playa del Carmen',d:'31 gennaio - 7 febbraio',p:3886,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Illusion Boutique Hotel',d:'31 gennaio - 7 febbraio',p:2303,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Hotel El Cozumeleno Beach Resort',d:'28 gennaio - 4 febbraio',p:3650,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Hotel Siente Tulum',d:'31 gennaio - 7 febbraio',p:2443,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Tulum Riviera',d:'14-22 gennaio',p:4862.08,x:'Prezzo più basso di gennaio'}},
  repdominicana:{
-  'Alpitour':{h:'Bravo Viva Miches',d:'23-30 gennaio',p:2930,x:'Bagagli e trasferimenti inclusi'},
-  'Francorosso':{h:'Seaclub Catalonia Bavaro Beach',d:'23-30 gennaio',p:3359,x:'Bagagli e trasferimenti inclusi'},
-  'Eden Viaggi':{h:'Vibe Residences Dominicus',d:'25 gennaio - 1 febbraio',p:2241,x:'Trasferimenti inclusi; '+BAG},
+  'Alpitour':{h:'Bravo Viva Miches',d:'23-30 gennaio',p:2930,x:'Trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Catalonia Bavaro Beach',d:'23-30 gennaio',p:3359,x:'Trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Vibe Residences Dominicus',d:'25 gennaio - 1 febbraio',p:2241,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Sunscape Dominicus',d:'29 gennaio - 6 febbraio',p:4817.58,x:'Prezzo più basso di gennaio'}}
 };
 const eur=v=>{const [i,dc]=v.toFixed(2).split('.');return '€ '+i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dc!=='00'?','+dc:'')};
@@ -333,9 +336,9 @@ function render(){
   $('#rsub').textContent=`${q.adulti} ${q.adulti==='1'?'adulto':'adulti'} · ${q.notti} notti · ogni pulsante apre le proposte del tour operator in una nuova scheda`;
   const PR=PREZZI[q.meta]||{};const vals=Object.values(PR).map(v=>v.p);const minP=vals.length?Math.min(...vals):null;
   const L=links(q).sort((x,y)=>((PR[x.op]||{}).p||9e9)-((PR[y.op]||{}).p||9e9));
-  $('#ris').innerHTML=L.map(l=>{const r=PR[l.op];return `<article class="pass${r&&r.p===minP?' best':''}">
+  $('#ris').innerHTML=L.map(l=>{const r=PR[l.op];return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${r?`<div class="price"><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div><div class="px">${r.x}</div>${(()=>{const u=offLink(q.meta,l.op,r.d);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da Malpensa) →</a>`:''})()}</div>`:''}
+    ${r?`<div class="price${(()=>{const od=offData(r.d);return (q.apt!=='MXP'||!od||Math.abs(new Date(od)-new Date(q.data))>4*864e5)?' alt':''})()}"><div class="lbl">Miglior prezzo trovato · partenza ${r.d} da Malpensa</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div><div class="px">${r.x}</div><div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da Malpensa) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
