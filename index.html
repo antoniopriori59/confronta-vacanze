@@ -49,6 +49,8 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .note{font-size:13px;color:var(--mute);margin:0}
 .cta{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--cor);color:#fff;font-weight:700;text-decoration:none}
 .cta:hover{background:var(--cor2)}
+.ol{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--lag);text-decoration:underline}
+.best .ol{color:var(--cor2)}
 .cta[aria-disabled=true]{background:var(--s0);color:var(--mute);pointer-events:none}
 .price{padding:14px 18px 4px}
 .big{font:800 34px/1 Manrope,sans-serif;white-space:nowrap}
@@ -317,6 +319,9 @@ function links(q){
    {op:'Valtur',u:val,dt:fmt(out)+' → '+fmt(back),nota:m.val?m.valNote:no('Valtur')}
   ];
 }
+const MN=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+function offData(d){const g=(d.match(/\d+/)||[])[0];const w=d.toLowerCase().match(/[a-z]+/g)||[];const mi=w.map(x=>MN.indexOf(x)).find(i=>i>=0);if(!g||mi==null)return null;const t=new Date();const y=mi>=t.getMonth()?t.getFullYear():t.getFullYear()+1;return y+'-'+pad(mi+1)+'-'+pad(+g)}
+function offLink(meta,op,d){const dt=offData(d);if(!dt)return null;const l=links({meta,apt:'MXP',data:dt,notti:'7',adulti:'2'}).find(x=>x.op===op);return l&&l.u}
 function fmt(d){return d.getDate()+' '+MESI[d.getMonth()].toLowerCase()}
 
 function render(){
@@ -330,7 +335,7 @@ function render(){
   const L=links(q).sort((x,y)=>((PR[x.op]||{}).p||9e9)-((PR[y.op]||{}).p||9e9));
   $('#ris').innerHTML=L.map(l=>{const r=PR[l.op];return `<article class="pass${r&&r.p===minP?' best':''}">
     <div class="top"><h3>${l.op}</h3></div>
-    ${r?`<div class="price"><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div><div class="px">${r.x}</div></div>`:''}
+    ${r?`<div class="price"><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div><div class="px">${r.x}</div>${(()=>{const u=offLink(q.meta,l.op,r.d);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da Malpensa) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
