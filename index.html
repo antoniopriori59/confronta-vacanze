@@ -92,8 +92,8 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 <header class="band hero">
   <div class="wrap">
     <div class="brand"><b>Confronta</b>Vacanze</div>
-    <h1>Una sola ricerca e seleziona la tua vacanza</h1>
-    <p>Scegli meta, aeroporto, data e persone: ti portiamo direttamente sulle proposte disponibili di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura e Valtur. Scegli il tuo albergo, verifica le offerte in corso e prenota sul sito che preferisci o presso le agenzie di viaggio.</p>
+    <h1 id="t_tit">Una sola ricerca e seleziona la tua vacanza</h1>
+    <p id="t_intro">Scegli meta, aeroporto, data e persone: ti portiamo direttamente sulle proposte disponibili di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura e Valtur. Scegli il tuo albergo, verifica le offerte in corso e prenota sul sito che preferisci o presso le agenzie di viaggio.</p>
     <form id="f">
       <div><label for="meta">Destinazione</label><select id="meta"></select></div>
       <div><label for="apt">Aeroporto di partenza</label><select id="apt"></select></div>
@@ -141,7 +141,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 
 <footer class="band foot">
   <div class="wrap">
-    <p>Confronta Vacanze è un servizio indipendente e non è affiliato ai tour operator citati. Prezzi, disponibilità e condizioni sono quelli pubblicati sui siti dei tour operator al momento della ricerca; la prenotazione avviene direttamente sul loro sito o presso le agenzie di viaggio.</p>
+    <p id="t_foot">Confronta Vacanze è un servizio indipendente e non è affiliato ai tour operator citati. Prezzi, disponibilità e condizioni sono quelli pubblicati sui siti dei tour operator al momento della ricerca; la prenotazione avviene direttamente sul loro sito o presso le agenzie di viaggio.</p>
     <p>Documenti per cittadini italiani: verifica sempre su viaggiaresicuri.it prima della partenza.</p>
   </div>
 </footer>
@@ -157,7 +157,7 @@ const APT=[
  {c:'TRN',n:'Torino',v:null},{c:'NAP',n:'Napoli',v:93},{c:'BRI',n:'Bari',v:85}];
 const EG="passaporto, oppure carta d'identità valida per l'espatrio con 2 foto tessera; visto all'arrivo";
 const EGS=[2,2,3,3,2,1,1,1,2,3,3,2];
-const META={
+let META={
  sharm:{n:'Sharm el Sheikh',an:'Sharm El Sheikh - Egitto',alp:'KEYD/001166',
    vera:'SSHVERAREEF,SSHVERASHARM,SSHSENTIDO',fut:{id:748,slug:'sharm-el-sheikh-(mar-rosso)',dt:'localita'},val:'EGITTO',valNote:'Mostra i villaggi Valtur in Egitto disponibili per le tue date (Sharm el Sheikh e Marsa Alam).',
    s:EGS,tm:[22,23,26,30,34,37,38,38,35,32,27,23],volo:'circa 4h30, voli diretti',fuso:'+1 ora in inverno, nessuna in estate',doc:EG},
@@ -193,9 +193,9 @@ const META={
  repdominicana:{n:'Repubblica Dominicana',an:'Repubblica Dominicana - Caraibi',alp:'KEYD/001281',vera:'SDQVERASUNSC',vp:5,fut:null,val:null,
    s:[3,3,3,3,2,2,2,1,0,1,2,3],tm:[29,29,30,30,31,31,32,32,32,31,30,29],volo:'circa 10 ore, voli diretti',fuso:'-5 ore in inverno, -6 in estate',doc:'passaporto; modulo e-Ticket online prima della partenza'}
 };
-const RIL={data:'28 novembre 2026',cond:'2 adulti, 7 notti, volo da Milano Malpensa, prezzo totale'};
+let RIL={data:'28 novembre 2026',cond:'2 adulti, 7 notti, volo da Milano Malpensa, prezzo totale'};
 const BAG='bagaglio in stiva da aggiungere';
-const PREZZI={
+let PREZZI={
  sharm:{
   'Alpitour':{h:'Bravo Smart Grand Plaza Resort',d:'17-24 gennaio',p:1324,x:'Tutto incluso, trasferimenti inclusi'},
   'Eden Viaggi':{h:'Amwaj Oyoun Beach Resort',d:'17-24 gennaio',p:852,x:'Hard all inclusive, trasferimenti inclusi'},
@@ -284,7 +284,7 @@ const PREZZI={
   'Veratour':{h:'Veraclub Sunscape Dominicus',d:'29 gennaio - 6 febbraio',p:4817.58,x:'Prezzo più basso di gennaio'}}
 };
 // Calendario prezzi: CAL[meta][aeroporto][lunedì della settimana][operatore]={h,d,p}
-const CAL={};
+let CAL={};
 const eur=v=>{const [i,dc]=v.toFixed(2).split('.');return '€ '+i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dc!=='00'?','+dc:'')};
 const $=q=>document.querySelector(q);
 const enc=encodeURIComponent;
@@ -371,7 +371,7 @@ const IC=c=>/thunder/.test(c)?'⛈️':/snow|sleet/.test(c)?'❄️':/showers/.t
 const GG=['Dom','Lun','Mar','Mer','Gio','Ven','Sab'];
 let lastWx='';
 function meteo(){
-  const k=$('#meta').value,w=WX[k];if(!w||k===lastWx)return;lastWx=k;
+  const k=$('#meta').value,w=WX[k]||(META[k]||{}).wx;if(!w||k===lastWx)return;lastWx=k;
   const m=META[k];
   $('#wtit').textContent=`Meteo a ${m.n} nei prossimi giorni`;$('#wsub').textContent='';$('#wx').innerHTML='';
   $('#ptit').textContent=`Prima di partire per ${m.n}`;
@@ -386,6 +386,15 @@ $('#meta').addEventListener('change',meteo);
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
 render();meteo();
+fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
+  if(!j)return;
+  if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');if(META[cur])$('#meta').value=cur;}
+  if(j.PREZZI&&Object.keys(j.PREZZI).length)PREZZI=j.PREZZI;
+  if(j.CAL)CAL=j.CAL;
+  if(j.RIL&&j.RIL.data)RIL=j.RIL;
+  const T=j.TESTI||{};if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;if(T.footer)$('#t_foot').textContent=T.footer;
+  lastWx='';render();meteo();
+}).catch(()=>{});
 }
 </script>
 </body>

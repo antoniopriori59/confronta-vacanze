@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Pannello · Confronta Vacanze</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f7,#0c1a1e);--card:light-dark(#fff,#122a30);--ink:light-dark(#0f262b,#e6f0ef);--mute:light-dark(#566b6f,#9db1b2);--line:light-dark(#d7e4e3,#24434a);--lag:#0a5c63;--cor:#ff6b4a;--ok:#1a8a4a;--ko:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--lag);color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:18px}header a,header button{color:#fff}
+main{max-width:1150px;margin:0 auto;padding:20px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:600 14px Inter,sans-serif}
+nav button.on{background:var(--lag);color:#fff;border-color:var(--lag)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+input,select,textarea{font:14px Inter,system-ui,sans-serif;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.btn{border:0;border-radius:9px;background:var(--cor);color:#fff;font:700 14px Inter,sans-serif;padding:10px 16px;cursor:pointer}
+.btn.sec{background:var(--lag)}.btn.lite{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px}
+label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
+.ok{color:var(--ok);font-weight:600}.ko{color:var(--ko);font-weight:600}.mute{color:var(--mute)}
+.msg{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi div{background:var(--bg);border-radius:10px;padding:12px}.kpi b{display:block;font-size:22px}
+#login{max-width:380px;margin:80px auto}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><b>Confronta Vacanze · Pannello</b><span><a href="/" target="_blank">Apri il sito</a> · <button class="btn lite" style="color:#fff;border-color:#fff8;padding:5px 10px" onclick="esci()">Esci</button></span></header>
+
+<div id="login" class="card hide">
+  <h2>Accesso</h2>
+  <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+  <p style="margin-top:12px"><button class="btn" onclick="entra()">Entra</button></p>
+  <p class="ko" id="lerr"></p>
+</div>
+
+<main id="app" class="hide">
+  <nav>
+    <button data-t="pan" class="on">Panoramica</button>
+    <button data-t="prz">Prezzi</button>
+    <button data-t="dst">Destinazioni</button>
+    <button data-t="txt">Testi</button>
+    <button data-t="imp">Importa / Esporta</button>
+  </nav>
+
+  <section id="pan">
+    <div class="card"><h2>Situazione</h2><div class="kpi" id="kpi"></div></div>
+    <div class="card"><h2>Registro aggiornamenti</h2><table><thead><tr><th>Quando</th><th>Attività</th><th>Esito</th><th>Nota</th></tr></thead><tbody id="reg"></tbody></table></div>
+  </section>
+
+  <section id="prz" class="hide">
+    <div class="card">
+      <h2>Prezzi di riferimento</h2>
+      <div class="row">
+        <div><label>Destinazione</label><select id="pm"></select></div>
+        <div><label>Data rilevazione (mostrata sul sito)</label><input id="rild"></div>
+        <div><label>Condizioni</label><input id="rilc"></div>
+      </div>
+      <table><thead><tr><th>Operatore</th><th>Hotel</th><th>Date (es. 17-24 gennaio)</th><th>Prezzo totale €</th><th>Nota</th></tr></thead><tbody id="ptab"></tbody></table>
+      <p class="mute">Lascia il prezzo vuoto per togliere l'operatore da questa meta.</p>
+      <button class="btn" onclick="salvaPrezzi()">Salva prezzi</button>
+    </div>
+    <div class="card"><h2>Calendario settimanale</h2><div id="calinfo" class="mute"></div></div>
+  </section>
+
+  <section id="dst" class="hide">
+    <div class="card"><h2>Destinazioni attive</h2><table><thead><tr><th>Chiave</th><th>Nome</th><th>Codice Alpitour/Eden</th><th>Veratour</th><th>Futura</th><th>Valtur</th><th>Meteo</th></tr></thead><tbody id="dtab"></tbody></table></div>
+    <div class="card">
+      <h2>Aggiungi destinazione</h2>
+      <div class="row">
+        <div><label>Chiave (minuscolo, senza spazi)</label><input id="nk" placeholder="es. oman"></div>
+        <div><label>Nome sul sito</label><input id="nn" placeholder="es. Oman"></div>
+        <div><label>Nome come su Alpitour</label><input id="nan" placeholder="es. Oman - Medio Oriente"></div>
+        <div><label>Link di ricerca Alpitour (con keys=KEYD...)</label><input id="nlink" placeholder="incolla il link"></div>
+      </div>
+      <div class="row">
+        <div><label>Volo notturno al ritorno (lungo raggio)</label><select id="novn"><option value="0">No</option><option value="1">Sì</option></select></div>
+        <div><label>Francorosso presente</label><select id="nfr"><option value="1">Sì</option><option value="0">No</option></select></div>
+        <div><label>Località meteo (codice)</label><input id="nwx" placeholder="es. salalah"></div>
+        <div><label>Paese Farnesina (ISO3)</label><input id="niso" placeholder="es. OMN"></div>
+      </div>
+      <div class="row">
+        <div><label>Durata volo</label><input id="nvolo" placeholder="circa 6 ore"></div>
+        <div><label>Fuso orario</label><input id="nfuso" placeholder="+3 ore in inverno"></div>
+        <div><label>Documenti</label><input id="ndoc" placeholder="passaporto..."></div>
+      </div>
+      <div class="row">
+        <div><label>Stagionalità 12 mesi (0-3, separati da virgola)</label><input id="ns" value="2,2,2,2,2,2,2,2,2,2,2,2"></div>
+        <div><label>Temperature massime 12 mesi</label><input id="ntm" value="25,25,26,28,30,32,33,33,31,29,27,25"></div>
+      </div>
+      <button class="btn" onclick="aggiungiMeta()">Aggiungi</button>
+    </div>
+    <div class="card"><h2>Modifica avanzata (tutte le destinazioni)</h2><textarea id="metajson" style="min-height:260px"></textarea><p><button class="btn sec" onclick="salvaJSON('META','metajson')">Salva destinazioni</button></p></div>
+  </section>
+
+  <section id="txt" class="hide">
+    <div class="card">
+      <h2>Testi del sito</h2>
+      <label>Titolo</label><input id="tt"><br><br>
+      <label>Introduzione</label><textarea id="ti" style="min-height:90px;font-family:inherit;font-size:14px"></textarea><br>
+      <label>Nota a piè di pagina</label><textarea id="tf" style="min-height:90px;font-family:inherit;font-size:14px"></textarea>
+      <p><button class="btn" onclick="salvaTesti()">Salva testi</button></p>
+    </div>
+  </section>
+
+  <section id="imp" class="hide">
+    <div class="card">
+      <h2>Esporta</h2>
+      <p><button class="btn sec" onclick="esporta()">Mostra tutti i dati</button></p>
+      <textarea id="exp" style="min-height:200px" readonly></textarea>
+    </div>
+    <div class="card">
+      <h2>Importa</h2>
+      <p class="mute">Incolla un oggetto JSON con una o più chiavi tra META, PREZZI, CAL, RIL, TESTI (e facoltativo _registro con attivita, esito, nota). Le chiavi presenti sostituiscono quelle salvate.</p>
+      <textarea id="impt" style="min-height:200px"></textarea>
+      <p><button class="btn" onclick="importa()">Importa</button> <button class="btn lite" onclick="iniziali()">Carica i dati iniziali del sito</button></p>
+    </div>
+  </section>
+</main>
+<div class="msg" id="msg"></div>
+
+<script>
+const OPS=['Alpitour','Francorosso','Eden Viaggi','Veratour','Futura','Valtur'];
+let S={dati:{},aggiornato:{},registro:[]};
+const $=q=>document.querySelector(q);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function avviso(t){const m=$('#msg');m.textContent=t;m.style.display='block';clearTimeout(avviso.t);avviso.t=setTimeout(()=>m.style.display='none',3500)}
+const quando=iso=>iso?new Date(iso).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+
+async function api(p,body){
+  const r=await fetch('/api/admin/'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&p!=='login'){mostraLogin();throw new Error('accesso')}
+  if(!r.ok)throw new Error(j.errore||('Errore '+r.status));
+  return j;
+}
+function mostraLogin(){$('#app').classList.add('hide');$('#login').classList.remove('hide')}
+async function entra(){$('#lerr').textContent='';try{await api('login',{password:$('#pw').value});$('#pw').value='';await carica()}catch(e){$('#lerr').textContent=e.message}}
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')entra()});
+async function esci(){await fetch('/api/admin/logout');mostraLogin()}
+
+async function carica(){
+  try{S=await api('stato')}catch(e){if(e.message!=='accesso'){$('#lerr').textContent=e.message;mostraLogin()}return}
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');disegna();
+}
+function disegna(){
+  const D=S.dati,M=D.META||{},P=D.PREZZI||{},C=D.CAL||{};
+  const nPrezzi=Object.values(P).reduce((a,o)=>a+Object.keys(o).length,0);
+  let nCal=0;for(const m in C)for(const a in C[m])for(const w in C[m][a])nCal+=Object.keys(C[m][a][w]).length;
+  $('#kpi').innerHTML=`<div>Destinazioni<b>${Object.keys(M).length}</b></div><div>Prezzi di riferimento<b>${nPrezzi}</b><span class="mute">rilevati il ${esc((D.RIL||{}).data||'—')}</span></div><div>Prezzi nel calendario<b>${nCal}</b><span class="mute">agg. ${quando(S.aggiornato.CAL)}</span></div><div>Ultima modifica prezzi<b style="font-size:15px">${quando(S.aggiornato.PREZZI)}</b></div>`;
+  $('#reg').innerHTML=S.registro.length?S.registro.map(r=>`<tr><td>${quando(r.ts)}</td><td>${esc(r.attivita)}</td><td class="${/ok|riuscit|complet/i.test(r.esito)?'ok':/salt|error|fall/i.test(r.esito)?'ko':''}">${esc(r.esito)}</td><td>${esc(r.nota)}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Nessun aggiornamento registrato.</td></tr>';
+  const sel=$('#pm').value;$('#pm').innerHTML=Object.entries(M).map(([k,m])=>`<option value="${k}">${esc(m.n)}</option>`).join('');if(M[sel])$('#pm').value=sel;
+  $('#rild').value=(D.RIL||{}).data||'';$('#rilc').value=(D.RIL||{}).cond||'';
+  tabPrezzi();
+  const sett={};for(const m in C)for(const a in C[m])sett[a]=(sett[a]||0)+Object.keys(C[m][a]).length;
+  $('#calinfo').innerHTML=Object.keys(sett).length?Object.entries(sett).map(([a,n])=>`${a}: ${n} settimane-destinazione compilate`).join('<br>'):'Ancora vuoto: si riempie con le attività automatiche della domenica (Milano e Roma).';
+  $('#dtab').innerHTML=Object.entries(M).map(([k,m])=>`<tr><td>${k}</td><td>${esc(m.n)}</td><td>${esc(m.alp)}</td><td>${m.vera?'sì':'—'}</td><td>${m.fut?'sì':'—'}</td><td>${m.val?'sì':'—'}</td><td>${m.wx?esc(m.wx.join(' / ')):'standard'}</td></tr>`).join('');
+  $('#metajson').value=JSON.stringify(M,null,1);
+  const T=D.TESTI||{};$('#tt').value=T.titolo||'';$('#ti').value=T.intro||'';$('#tf').value=T.footer||'';
+}
+function tabPrezzi(){
+  const k=$('#pm').value,P=(S.dati.PREZZI||{})[k]||{};
+  $('#ptab').innerHTML=OPS.map(o=>{const r=P[o]||{};return `<tr data-op="${o}"><td><b>${o}</b></td><td><input data-f="h" value="${esc(r.h)}"></td><td><input data-f="d" value="${esc(r.d)}"></td><td><input data-f="p" value="${r.p??''}" inputmode="decimal"></td><td><input data-f="x" value="${esc(r.x)}"></td></tr>`}).join('');
+}
+$('#pm').addEventListener('change',tabPrezzi);
+async function salva(obj,ok){try{await api('salva',obj);avviso(ok||'Salvato');S=await api('stato');disegna()}catch(e){if(e.message!=='accesso')avviso('Errore: '+e.message)}}
+function salvaPrezzi(){
+  const k=$('#pm').value,P=JSON.parse(JSON.stringify(S.dati.PREZZI||{}));P[k]={};
+  for(const tr of $('#ptab').querySelectorAll('tr')){const g=f=>tr.querySelector(`[data-f=${f}]`).value.trim();const p=g('p').replace(/\./g,'').replace(',','.');if(!p)continue;const v=parseFloat(p);if(isNaN(v)){avviso('Prezzo non valido per '+tr.dataset.op);return}P[k][tr.dataset.op]={h:g('h'),d:g('d'),p:v,x:g('x')}}
+  salva({PREZZI:P,RIL:{data:$('#rild').value.trim(),cond:$('#rilc').value.trim()}},'Prezzi salvati');
+}
+function salvaJSON(chiave,id){try{const v=JSON.parse($('#'+id).value);salva({[chiave]:v})}catch(e){avviso('JSON non valido: '+e.message)}}
+function salvaTesti(){salva({TESTI:{titolo:$('#tt').value.trim(),intro:$('#ti').value.trim(),footer:$('#tf').value.trim()}},'Testi salvati')}
+function aggiungiMeta(){
+  const k=$('#nk').value.trim().toLowerCase().replace(/[^a-z0-9]/g,'');const link=$('#nlink').value;
+  const code=(decodeURIComponent(link).match(/KEYD\/\d+/)||[])[0];
+  if(!k||!$('#nn').value.trim()){avviso('Servono chiave e nome');return}
+  if(!code){avviso('Nel link Alpitour non trovo il codice KEYD');return}
+  const nums=s=>s.split(',').map(x=>+x.trim());
+  const M=JSON.parse(JSON.stringify(S.dati.META||{}));
+  if(M[k]&&!confirm('La destinazione '+k+' esiste già: la sostituisco?'))return;
+  const an=$('#nan').value.trim()||(decodeURIComponent(link).match(/[?&]search=([^&]+)/)||[])[1]||$('#nn').value.trim();
+  M[k]={n:$('#nn').value.trim(),an,alp:code,ovn:+$('#novn').value||undefined,fr:$('#nfr').value==='0'?false:undefined,vera:null,fut:null,val:null,s:nums($('#ns').value),tm:nums($('#ntm').value),volo:$('#nvolo').value.trim(),fuso:$('#nfuso').value.trim(),doc:$('#ndoc').value.trim()};
+  if($('#nwx').value.trim()&&$('#niso').value.trim())M[k].wx=[$('#nwx').value.trim(),$('#niso').value.trim().toUpperCase()];
+  if(M[k].s.length!==12||M[k].tm.length!==12){avviso('Stagionalità e temperature devono avere 12 valori');return}
+  salva({META:M},'Destinazione aggiunta');
+}
+function esporta(){$('#exp').value=JSON.stringify(S.dati)}
+function importa(){try{const v=JSON.parse($('#impt').value);salva(v,'Importato')}catch(e){avviso('JSON non valido: '+e.message)}}
+async function iniziali(){if(!confirm('Sostituisco i dati salvati con quelli iniziali del sito?'))return;const j=await (await fetch('/seed.json',{cache:'no-store'})).json();j._registro={attivita:'Caricamento iniziale',esito:'ok',nota:'Dati del sito al 28/11/2026'};salva(j,'Dati iniziali caricati')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['pan','prz','dst','txt','imp'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t))});
+carica();
+</script>
+</body>
+</html>
