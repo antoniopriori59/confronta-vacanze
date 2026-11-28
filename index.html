@@ -283,6 +283,8 @@ const PREZZI={
   'Eden Viaggi':{h:'Vibe Residences Dominicus',d:'25 gennaio - 1 febbraio',p:2241,x:'Trasferimenti inclusi'},
   'Veratour':{h:'Veraclub Sunscape Dominicus',d:'29 gennaio - 6 febbraio',p:4817.58,x:'Prezzo più basso di gennaio'}}
 };
+// Calendario prezzi: CAL[meta][aeroporto][lunedì della settimana][operatore]={h,d,p}
+const CAL={};
 const eur=v=>{const [i,dc]=v.toFixed(2).split('.');return '€ '+i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dc!=='00'?','+dc:'')};
 const $=q=>document.querySelector(q);
 const enc=encodeURIComponent;
@@ -324,7 +326,17 @@ function links(q){
 }
 const MN=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 function offData(d){const g=(d.match(/\d+/)||[])[0];const w=d.toLowerCase().match(/[a-z]+/g)||[];const mi=w.map(x=>MN.indexOf(x)).find(i=>i>=0);if(!g||mi==null)return null;const t=new Date();const y=mi>=t.getMonth()?t.getFullYear():t.getFullYear()+1;return y+'-'+pad(mi+1)+'-'+pad(+g)}
-function offLink(meta,op,d){const dt=offData(d);if(!dt)return null;const l=links({meta,apt:'MXP',data:dt,notti:'7',adulti:'2'}).find(x=>x.op===op);return l&&l.u}
+function offLink(meta,op,d,apt){const dt=offData(d);if(!dt)return null;const l=links({meta,apt:apt||'MXP',data:dt,notti:'7',adulti:'2'}).find(x=>x.op===op);return l&&l.u}
+function wk(iso){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return iso_(d)}
+function iso_(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function getP(q,op){
+  const c=(((CAL[q.meta]||{})[q.apt]||{})[wk(q.data)]||{})[op];
+  if(c)return {r:c,apt:q.apt,alt:q.adulti!=='2'};
+  const r=(PREZZI[q.meta]||{})[op];if(!r)return null;
+  const od=offData(r.d);
+  return {r,apt:'MXP',alt:q.adulti!=='2'||q.apt!=='MXP'||!od||Math.abs(new Date(od)-new Date(q.data))>4*864e5};
+}
+const APN=c=>(APT.find(a=>a.c===c)||{n:c}).n;
 function fmt(d){return d.getDate()+' '+MESI[d.getMonth()].toLowerCase()}
 
 function render(){
@@ -334,11 +346,11 @@ function render(){
   if(!q.data){$('#ris').innerHTML='<div class="empty">Scegli una data di partenza per vedere le proposte.</div>';return}
   $('#rtit').textContent=`${m.n} da ${a.n}`;
   $('#rsub').textContent=`${q.adulti} ${q.adulti==='1'?'adulto':'adulti'} · ${q.notti} notti · ogni pulsante apre le proposte del tour operator in una nuova scheda`;
-  const PR=PREZZI[q.meta]||{};const vals=Object.values(PR).map(v=>v.p);const minP=vals.length?Math.min(...vals):null;
-  const L=links(q).sort((x,y)=>((PR[x.op]||{}).p||9e9)-((PR[y.op]||{}).p||9e9));
-  $('#ris').innerHTML=L.map(l=>{const r=PR[l.op];return `<article class="pass">
+  const PX={};links(q).forEach(l=>PX[l.op]=getP(q,l.op));
+  const L=links(q).sort((x,y)=>((PX[x.op]||{r:{}}).r.p||9e9)-((PX[y.op]||{r:{}}).r.p||9e9));
+  $('#ris').innerHTML=L.map(l=>{const g=PX[l.op],r=g&&g.r;return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${r?`<div class="price${(()=>{const od=offData(r.d);return (q.apt!=='MXP'||!od||Math.abs(new Date(od)-new Date(q.data))>4*864e5)?' alt':''})()}"><div class="lbl">Miglior prezzo trovato · partenza ${r.d} da Malpensa</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div><div class="px">${r.x}</div><div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da Malpensa) →</a>`:''})()}</div>`:''}
+    ${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">Miglior prezzo trovato · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
