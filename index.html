@@ -85,6 +85,12 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .foot p{margin:0 0 8px;max-width:90ch}
 @media(max-width:600px){.strip div{padding:6px 0;font-size:11px}.strip small{display:none}}
 @media(prefers-reduced-motion:no-preference){.pass{transition:transform .2s}.pass:hover{transform:translateY(-2px)}}
+
+.cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px 18px;display:none;gap:14px;align-items:center;flex-wrap:wrap}
+.cc p{margin:0;flex:1 1 320px;font-size:14px}.cc a{color:var(--lag)}
+.cc .b{display:flex;gap:8px}.cc button{border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer}
+.cc .no{background:var(--s0);color:var(--ink)}.cc .si{background:var(--lag);color:#fff}
+.foot a{color:inherit}
 </style>
 </head>
 <body>
@@ -143,6 +149,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
   <div class="wrap">
     <p id="t_foot">Confronta Vacanze è un servizio indipendente e non è affiliato ai tour operator citati. Prezzi, disponibilità e condizioni sono quelli pubblicati sui siti dei tour operator al momento della ricerca; la prenotazione avviene direttamente sul loro sito o presso le agenzie di viaggio.</p>
     <p>Documenti per cittadini italiani: verifica sempre su viaggiaresicuri.it prima della partenza.</p>
+    <p><a href="/privacy.html">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
 </footer>
 
@@ -396,6 +403,23 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   lastWx='';render();meteo();
 }).catch(()=>{});
 }
+</script>
+<div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
+  <p>Usiamo cookie di statistica (Google Analytics) per capire come viene usato il sito. Li attiviamo solo se accetti. <a href="/privacy.html">Privacy e cookie</a></p>
+  <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
+</div>
+<script>
+(function(){
+  var ID='GTM-T6NDKDP9',K='cv_consenso',cc=document.getElementById('cc');
+  function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(K,v)}catch(e){}}
+  function ga(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ID,{anonymize_ip:true})}
+  function show(){cc.style.display='flex'}
+  var v=get();if(v==='si')ga();else if(v!=='no')show();
+  document.getElementById('cc_si').onclick=function(){set('si');cc.style.display='none';ga()};
+  document.getElementById('cc_no').onclick=function(){set('no');cc.style.display='none';if(window.__ga){location.reload()}};
+  document.getElementById('cc_open').onclick=function(e){e.preventDefault();show()};
+})();
 </script>
 </body>
 </html>

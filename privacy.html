@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy e cookie · Confronta Vacanze</title>
+<style>
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:#0f262b;background:#fff}
+header{background:#0a5c63;color:#fff;padding:18px 22px}header a{color:#fff;text-decoration:none;font-weight:700}
+main{max-width:780px;margin:0 auto;padding:24px 22px 60px}h1{font-size:28px}h2{font-size:19px;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d7e4e3;padding:8px;text-align:left;vertical-align:top}
+button{border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer;background:#0a5c63;color:#fff}
+</style>
+</head>
+<body>
+<header><a href="/">← Confronta Vacanze</a></header>
+<main>
+<h1>Informativa privacy e cookie</h1>
+<p>Ultimo aggiornamento: 29 novembre 2026</p>
+
+<h2>Titolare del trattamento</h2>
+<p>Antonio Priori, gestore del sito confrontavacanze.it (persona fisica, sito personale non commerciale). Per esercitare i tuoi diritti o per qualsiasi domanda sulla privacy puoi scrivere a: <a href="mailto:privacy@confrontavacanze.it">privacy@confrontavacanze.it</a>.</p>
+
+<h2>Quali dati raccogliamo</h2>
+<p>Il sito non chiede registrazioni e non raccoglie nome, e-mail o dati di pagamento. Le ricerche che fai (destinazione, aeroporto, date, persone) restano nel tuo browser e servono solo a costruire i collegamenti verso i siti dei tour operator. La prenotazione avviene sul sito del tour operator o in agenzia, che trattano i tuoi dati secondo le proprie informative.</p>
+
+<h2>Cookie e strumenti usati</h2>
+<table>
+<tr><th>Strumento</th><th>Finalità</th><th>Quando si attiva</th></tr>
+<tr><td>Memoria del browser (localStorage) di confrontavacanze.it</td><td>Ricordare l'ultima ricerca e la tua scelta sui cookie</td><td>Sempre (tecnico, non serve consenso)</td></tr>
+<tr><td>Cloudflare (hosting)</td><td>Erogazione e sicurezza del sito; può impostare cookie tecnici anti-abuso</td><td>Sempre (tecnico)</td></tr>
+<tr><td>Google Analytics 4 (Google Ireland Ltd)</td><td>Statistiche anonime sulle visite: pagine viste, provenienza geografica approssimativa, dispositivo</td><td>Solo se clicchi "Accetta" nel banner</td></tr>
+</table>
+<p>Il meteo e la scheda "Prima di partire" sono caricati da servizi del titolare su Cloudflare, con dati pubblici di MET Norway e del Ministero degli Affari Esteri (Viaggiare Sicuri); non impostano cookie di profilazione.</p>
+<p>Google Analytics è configurato con anonimizzazione dell'indirizzo IP. I dati possono essere trattati anche fuori dall'Unione Europea da Google, sulla base dell'EU-US Data Privacy Framework e delle clausole contrattuali standard. Durata dei dati in Google Analytics: 14 mesi.</p>
+
+<h2>Come cambiare la tua scelta</h2>
+<p>Puoi accettare o rifiutare i cookie di statistica in qualsiasi momento: <button id="pref">Apri preferenze cookie</button></p>
+<p>Il rifiuto non limita l'uso del sito.</p>
+
+<h2>I tuoi diritti</h2>
+<p>In base al Regolamento UE 2016/679 (GDPR) puoi chiedere accesso, rettifica, cancellazione, limitazione e opposizione al trattamento, e puoi presentare reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).</p>
+</main>
+<script>
+document.getElementById('pref').onclick=function(){try{localStorage.removeItem('cv_consenso')}catch(e){}location.href='/'};
+</script>
+</body>
+</html>
