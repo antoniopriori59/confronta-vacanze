@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Confronta Vacanze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: diretto e affidabile, come un buon comparatore
+   IDEA: un'unica ricerca che diventa cinque carte d'imbarco, una per tour operator
+   PICTURE: il modulo di ricerca e, sotto, le cinque carte con i dati della ricerca già compilati
+   COLOUR and TYPE: blu laguna profondo, bianco, corallo per l'azione; Manrope + Inter
+   LAYOUT: titolo e modulo in testa, carte operatore in griglia, stagionalità della meta, note */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a1e);--ink:light-dark(#0f262b,#e6f0ef);--mute:light-dark(#566b6f,#9db1b2);
+--lag:#0a5c63;--lag2:light-dark(#e6f2f1,#12323a);--line:light-dark(#d7e4e3,#24434a);
+--cor:#ff6b4a;--cor2:#e2522f;--card:light-dark(#ffffff,#122a30);
+--s0:light-dark(#eef2f2,#1b3237);--s1:light-dark(#cfe7e4,#245a5c);--s2:light-dark(#6cc0b6,#2f8f86);--s3:#0a8a7c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--lag);color:#fff}
+.brand{font:800 18px Manrope,sans-serif;letter-spacing:-.01em;margin-bottom:22px;color:#bfe3df}
+.brand b{color:#fff}
+.hero h1{font-size:clamp(32px,5vw,50px);font-weight:800;max-width:20ch}
+.hero p{margin:12px 0 0;max-width:60ch;color:#cfe9e6}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:28px;background:rgba(255,255,255,.08);padding:16px;border-radius:16px}
+label{display:block;font-size:13px;color:#cfe9e6;margin-bottom:5px}
+select,input{width:100%;min-height:46px;font:16px Inter,sans-serif;border-radius:10px;border:0;padding:0 12px;background:#fff;color:#0f262b}
+select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #ffc947;outline-offset:2px}
+.go{align-self:end;min-height:46px;border:0;border-radius:10px;background:var(--cor);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer}
+.go:hover{background:var(--cor2)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:18px}
+.head h2{font-size:28px}
+.mute{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}
+.pass{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.pass .top{padding:16px 18px;background:var(--lag2);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pass h3{font-size:22px}
+.tag{font-size:12px;font-weight:600;color:var(--lag);background:light-dark(#fff,#0c1a1e);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.pass .body{padding:16px 18px;border-top:2px dashed var(--line);display:flex;flex-direction:column;gap:10px;flex:1}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.row span:first-child{color:var(--mute);font-size:14px}
+.row span:last-child{font-weight:600;text-align:end}
+.note{font-size:13px;color:var(--mute);margin:0}
+.cta{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--cor);color:#fff;font-weight:700;text-decoration:none}
+.cta:hover{background:var(--cor2)}
+.cta[aria-disabled=true]{background:var(--s0);color:var(--mute);pointer-events:none}
+.price{padding:14px 18px 4px}
+.big{font:800 34px/1 Manrope,sans-serif;white-space:nowrap}
+.pp{font-size:14px;color:var(--mute);margin-top:4px}
+.hn{font-weight:600;margin-top:8px}
+.px{font-size:13px;color:var(--mute)}
+.best{border:2px solid var(--cor)}
+.best .top{background:var(--cor);color:#fff}.best .tag{color:var(--cor2)}
+.ril{font-size:14px;color:var(--mute);margin:-6px 0 18px;max-width:90ch}
+.empty{padding:36px;text-align:center;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute)}
+.season{background:var(--lag2)}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:14px}
+.strip div{border-radius:8px;padding:8px 0;text-align:center;font-size:12px;font-weight:600}
+.strip small{display:block;font-weight:500;font-size:11px;opacity:.85}
+.l3{background:var(--s3);color:#fff}.l2{background:var(--s2);color:#06302c}.l1{background:var(--s1);color:var(--ink)}.l0{background:var(--s0);color:var(--mute)}
+.cur{outline:2.5px solid var(--cor);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:20px}
+.fact{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
+.fact b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.foot{font-size:13px;color:var(--mute)}
+.foot p{margin:0 0 8px;max-width:90ch}
+@media(max-width:600px){.strip div{padding:6px 0;font-size:11px}.strip small{display:none}}
+@media(prefers-reduced-motion:no-preference){.pass{transition:transform .2s}.pass:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="brand"><b>Confronta</b>Vacanze</div>
+    <h1>Una sola ricerca e seleziona la tua vacanza</h1>
+    <p>Scegli meta, aeroporto, data e persone: ti portiamo direttamente sulle proposte disponibili di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura e Valtur. Scegli il tuo albergo, verifica le offerte in corso e prenota sul sito che preferisci o presso le agenzie di viaggio.</p>
+    <form id="f">
+      <div><label for="meta">Destinazione</label><select id="meta"></select></div>
+      <div><label for="apt">Aeroporto di partenza</label><select id="apt"></select></div>
+      <div><label for="data">Data di partenza</label><input type="date" id="data" required></div>
+      <div><label for="notti">Notti</label><select id="notti"></select></div>
+      <div><label for="adulti">Adulti</label><select id="adulti"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+      <button class="go" type="submit">Confronta</button>
+    </form>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="head"><div><h2 id="rtit">Le proposte dei tour operator</h2><div class="mute" id="rsub"></div></div></div>
+    <p class="ril" id="ril"></p>
+    <div class="grid" id="ris"></div>
+  </div>
+</main>
+
+<section class="band season">
+  <div class="wrap">
+    <h2 id="stit">Quando andare</h2>
+    <div class="strip" id="strip"></div>
+    <div class="legend"><span><i class="l3"></i>Ideale</span><span><i class="l2"></i>Buono</span><span><i class="l1"></i>Discreto</span><span><i class="l0"></i>Sconsigliato</span></div>
+    <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<footer class="band foot">
+  <div class="wrap">
+    <p>Confronta Vacanze è un servizio indipendente e non è affiliato ai tour operator citati. Prezzi, disponibilità e condizioni sono quelli pubblicati sui siti dei tour operator al momento della ricerca; la prenotazione avviene direttamente sul loro sito o presso le agenzie di viaggio.</p>
+    <p>Documenti per cittadini italiani: verifica sempre su viaggiaresicuri.it prima della partenza.</p>
+  </div>
+</footer>
+
+<script>
+{
+const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const LIV=['Sconsigliato','Discreto','Buono','Ideale'];
+const APT=[
+ {c:'MXP',n:'Milano Malpensa',v:45},{c:'BGY',n:'Bergamo Orio al Serio',v:84},{c:'FCO',n:'Roma Fiumicino',v:48},
+ {c:'BLQ',n:'Bologna',v:47},{c:'VRN',n:'Verona',v:50},{c:'VCE',n:'Venezia',v:107},
+ {c:'TRN',n:'Torino',v:null},{c:'NAP',n:'Napoli',v:93},{c:'BRI',n:'Bari',v:85}];
+const EG="passaporto, oppure carta d'identità valida per l'espatrio con 2 foto tessera; visto all'arrivo";
+const EGS=[2,2,3,3,2,1,1,1,2,3,3,2];
+const META={
+ sharm:{n:'Sharm el Sheikh',an:'Sharm El Sheikh - Egitto',alp:'KEYD/001166',
+   vera:'SSHVERAREEF,SSHVERASHARM,SSHSENTIDO',fut:{id:748,slug:'sharm-el-sheikh-(mar-rosso)',dt:'localita'},val:'EGITTO',valNote:'Mostra i villaggi Valtur in Egitto disponibili per le tue date (Sharm el Sheikh e Marsa Alam).',
+   s:EGS,tm:[22,23,26,30,34,37,38,38,35,32,27,23],volo:'circa 4h30, voli diretti',fuso:'+1 ora in inverno, nessuna in estate',doc:EG},
+ hurghada:{n:'Hurghada',an:'Hurghada - Egitto',alp:'KEYD/001162',vera:'HRGVERAVLUXU',fut:null,val:null,
+   s:EGS,tm:[21,22,25,29,33,35,36,36,34,30,26,22],volo:'circa 4h30, voli diretti',fuso:'+1 ora in inverno, nessuna in estate',doc:EG},
+ marsa:{n:'Marsa Alam',an:'Marsa Alam - Egitto',alp:'KEYD/001163',
+   vera:'RMFVERAUTOPI,RMFUTOPIABLU,RMFVERAVITA,RMFVERAEMERA',fut:{id:749,slug:'marsa-alam-(mar-rosso)',dt:'localita'},val:'EGITTO',valNote:'Mostra i villaggi Valtur in Egitto disponibili per le tue date (Sharm el Sheikh e Marsa Alam).',
+   s:EGS,tm:[23,24,26,30,33,35,36,36,34,31,28,24],volo:'circa 4h30-5h, voli diretti',fuso:'+1 ora in inverno, nessuna in estate',doc:EG},
+ kenya:{n:'Kenya',an:'Kenya',alp:'KEYD/001168',ovn:1,vera:'KENVERACRYST',vp:2,fut:{id:1061,slug:'kenya',dt:'regione'},val:null,
+   s:[3,3,2,0,0,1,3,3,3,2,1,3],tm:[31,32,32,31,29,28,28,28,29,30,31,31],volo:'circa 8h30, voli diretti per Mombasa',fuso:'+2 ore in inverno, +1 in estate',doc:'passaporto + eTA (autorizzazione elettronica) da richiedere online prima della partenza'},
+ maldive:{n:'Maldive',an:'Maldive',alp:'KEYD/001321',ovn:1,vera:'MLEVERAGANGE,MLEDUSITFEYD',vp:2,fut:null,val:'MALDIVE',valNote:'Mostra i resort Valtur alle Maldive disponibili per le tue date.',
+   s:[3,3,3,3,1,1,1,1,1,2,2,3],tm:[30,31,31,32,31,30,30,30,30,30,30,30],volo:'circa 9-10 ore, voli diretti',fuso:'+4 ore in inverno, +3 in estate',doc:"passaporto; visto turistico gratuito all'arrivo"},
+ capoverde:{n:'Capo Verde',an:'Capo Verde',alp:'KEYD/001158',vera:'BVCMARINE,SIDVERABELOR,SIDVERAOASIS,BVCVERAROYAL',vp:2,fut:null,val:null,
+   s:[2,2,3,3,3,3,2,2,1,2,3,2],tm:[25,25,26,26,27,28,28,29,30,29,28,26],volo:'circa 6 ore, voli diretti per Sal e Boa Vista',fuso:'-2 ore in inverno, -3 in estate',doc:'passaporto + preregistrazione online (EASE)'},
+ mauritius:{n:'Mauritius',an:'Mauritius',alp:'KEYD/001181',ovn:1,vera:'MRUVERAVILLA',vp:2,fut:null,val:null,
+   s:[1,1,2,3,3,2,2,2,3,3,3,2],tm:[30,30,30,29,27,25,24,24,25,27,28,29],volo:'11-13 ore, voli diretti o con 1 scalo',fuso:'+3 ore in inverno, +2 in estate',doc:'passaporto; nessun visto per turismo'},
+ seychelles:{n:'Seychelles',an:'Seychelles',alp:'KEYD/001193',ovn:1,vera:null,fr:false,fut:null,val:null,
+   s:[2,2,2,3,3,2,2,2,2,3,3,2],tm:[30,30,31,31,30,29,28,28,29,30,30,30],volo:'10-12 ore, con 1 scalo',fuso:'+3 ore in inverno, +2 in estate',doc:'passaporto + autorizzazione di viaggio da richiedere online'},
+ madagascar:{n:'Madagascar',an:'Madagascar',alp:'KEYD/001942',ovn:1,vera:'NOSVERAPALM',vp:3,fut:null,val:null,
+   s:[0,0,1,2,3,3,3,3,3,3,2,1],tm:[31,31,31,31,30,29,28,28,29,30,31,31],volo:'circa 10-11 ore, voli diretti per Nosy Be',fuso:'+2 ore in inverno, +1 in estate',doc:"passaporto + visto turistico (online o all'arrivo)"},
+ zanzibar:{n:'Zanzibar',an:'Zanzibar - Tanzania',alp:'KEYD/001205',ovn:1,vera:'ZNZVERASUNSE,ZNZVERAZANZI,ZNZANAYA',vp:3,fut:null,val:'ZANZIBAR',valNote:'Mostra i villaggi Valtur a Zanzibar disponibili per le tue date.',
+   s:[3,3,2,0,0,2,3,3,3,3,1,2],tm:[32,32,32,30,29,28,28,28,29,30,31,32],volo:'circa 9 ore, voli diretti',fuso:'+2 ore in inverno, +1 in estate',doc:"passaporto + visto turistico (online o all'arrivo)"},
+ marocco:{n:'Marocco',an:'Marocco',alp:'KEYD/001176',vera:null,fr:false,fut:null,val:null,
+   s:[1,2,3,3,3,1,0,0,2,3,2,1],tm:[18,20,23,26,29,34,38,38,33,28,23,19],volo:'circa 3-3h30, voli diretti per Marrakech',fuso:'nessuna in inverno, -1 ora in estate',doc:'passaporto; nessun visto per turismo'},
+ fuerteventura:{n:'Fuerteventura',an:'Fuerteventura - Canarie - Spagna',alp:'KEYD/000960',vera:'FUEVERAJANDI',vp:3,fut:null,val:null,s:[2,2,2,3,3,3,2,2,3,3,3,2],tm:[21,21,22,23,24,26,27,28,28,26,24,22],volo:'circa 4-4h30, voli diretti',fuso:'-1 ora',doc:"carta d'identità valida per l'espatrio o passaporto"},
+ tenerife:{n:'Tenerife',an:'Tenerife - Canarie - Spagna',alp:'KEYD/000965',vera:'TCIGALA',vp:3,fut:null,val:null,s:[2,2,2,3,3,3,2,2,3,3,3,2],tm:[21,21,22,23,24,26,27,28,28,26,24,22],volo:'circa 4-4h30, voli diretti',fuso:'-1 ora',doc:"carta d'identità valida per l'espatrio o passaporto"},
+ lanzarote:{n:'Lanzarote',an:'Lanzarote - Canarie - Spagna',alp:'KEYD/000970',vera:null,fut:null,val:null,s:[2,2,2,3,3,3,2,2,3,3,3,2],tm:[21,21,22,23,24,26,27,28,28,26,24,22],volo:'circa 4-4h30, voli diretti',fuso:'-1 ora',doc:"carta d'identità valida per l'espatrio o passaporto"},
+ grancanaria:{n:'Gran Canaria',an:'Gran Canaria - Canarie - Spagna',alp:'KEYD/000975',vera:null,fut:null,val:null,s:[2,2,2,3,3,3,2,2,3,3,3,2],tm:[21,21,22,23,24,26,27,28,28,26,24,22],volo:'circa 4-4h30, voli diretti',fuso:'-1 ora',doc:"carta d'identità valida per l'espatrio o passaporto"},
+ tunisia:{n:'Tunisia',an:'Tunisia',alp:'KEYD/001206',vera:null,veraNote:'I villaggi Veratour in Tunisia al momento non sono in vendita.',fut:null,val:'TUNISIA',valNote:'Mostra i villaggi Valtur in Tunisia disponibili per le tue date.',
+   s:[0,0,1,2,3,3,2,2,3,2,1,0],tm:[16,18,20,23,27,31,33,34,31,27,22,17],volo:'circa 2 ore, voli diretti',fuso:'nessuna in inverno, -1 ora in estate',doc:"passaporto (con viaggio organizzato è ammessa anche la carta d'identità valida per l'espatrio)"},
+ messico:{n:'Messico',an:'Messico',alp:'KEYD/001266',vera:'AKUVERATULUM,AKUVERARIVIE',vp:4,fr:false,fut:null,val:null,
+   s:[3,3,3,3,2,1,2,1,0,1,2,3],tm:[28,29,30,31,32,32,32,33,32,31,29,28],volo:'circa 11-12 ore, voli diretti per Cancún',fuso:'-6 ore in inverno, -7 in estate',doc:'passaporto; nessun visto per turismo'},
+ repdominicana:{n:'Repubblica Dominicana',an:'Repubblica Dominicana - Caraibi',alp:'KEYD/001281',vera:'SDQVERASUNSC',vp:5,fut:null,val:null,
+   s:[3,3,3,3,2,2,2,1,0,1,2,3],tm:[29,29,30,30,31,31,32,32,32,31,30,29],volo:'circa 10 ore, voli diretti',fuso:'-5 ore in inverno, -6 in estate',doc:'passaporto; modulo e-Ticket online prima della partenza'}
+};
+const RIL={data:'28 novembre 2026',cond:'2 adulti, 7 notti, volo da Milano Malpensa, prezzo totale'};
+const BAG='bagaglio in stiva da aggiungere';
+const PREZZI={
+ sharm:{
+  'Alpitour':{h:'Bravo Smart Grand Plaza Resort',d:'17-24 gennaio',p:1324,x:'Tutto incluso, bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Amwaj Oyoun Beach Resort',d:'17-24 gennaio',p:852,x:'Hard all inclusive, trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Sharm',d:'6-13 gennaio',p:1752.94,x:'All inclusive; prezzo più basso di gennaio'},
+  'Futura':{h:'Futura Club Invidia Coral Beach Tiran',d:'dal 17 gennaio, 7 notti',p:1310,x:'Hard all inclusive'},
+  'Valtur':{h:'Reef Oasis Blue Bay',d:'dal 17 gennaio, 7 notti',p:1756,x:'Villaggio Valtur'},
+  'Francorosso':{h:'Seaclub Grand Rotana Resort & Spa',d:'17-24 gennaio',p:1530,x:'Bagagli e trasferimenti inclusi'}},
+ marsa:{
+  'Alpitour':{h:'Alpiclub Sataya Resort',d:'17-24 gennaio',p:1258,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Wady Lahmy Azur Beach Resort',d:'17-24 gennaio',p:805,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Emerald Lagoon',d:'9-16 gennaio',p:1752.94,x:'All inclusive; prezzo più basso di gennaio'},
+  'Futura':{h:'Futura Club Royal Brayka',d:'17-24 gennaio',p:1376,x:'Futura Club'},
+  'Valtur':{h:'Reef Oasis Suakin Resort',d:'dal 17 gennaio, 7 notti',p:1516,x:'Villaggio Valtur'},
+  'Francorosso':{h:'Seaclub Gorgonia Beach Resort',d:'17-24 gennaio',p:1633,x:'Bagagli e trasferimenti inclusi'}},
+ hurghada:{
+  'Alpitour':{h:'Sentido Caribbean World Resort',d:'17-24 gennaio',p:1789,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Sheraton Soma Bay Resort',d:'17-24 gennaio',p:2348,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Flow Specturm Resort',d:'17-24 gennaio',p:1042,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub The V Luxury',d:'10-17 gennaio',p:1915.28,x:'Prezzo più basso di gennaio'}},
+ kenya:{
+  'Alpitour':{h:'Diamonds Leisure Beach & Golf (Diani)',d:'24-31 gennaio',p:3622,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Kole Kole Beach Resort (Diani)',d:'24-31 gennaio',p:3445,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'The One Watamu Bay Beach Resort',d:'24-31 gennaio',p:2329,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Crystal Bay (Watamu)',d:'13-21 gennaio',p:4646.76,x:'Prezzo più basso di gennaio'},
+  'Futura':{h:'Futura Club Twiga',d:'20-28 gennaio',p:3840,x:'Futura Club'}},
+ maldive:{
+  'Alpitour':{h:"Bravo Premium Alimatha'",d:'29 gennaio - 6 febbraio',p:6411,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Sandies Bathala Resort',d:'29 gennaio - 6 febbraio',p:7231,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Somerset Hotel',d:'29 gennaio - 6 febbraio',p:4135,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Gangehi Island Resort & Spa',d:'8-16 gennaio',p:7076.16,x:'Prezzo più basso di gennaio'}},
+ capoverde:{
+  'Alpitour':{h:'Bravo Praia de Chaves (Boa Vista)',d:'10-17 marzo',p:2161,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Royal Horizon Beijo Mansao Ponta Sino (Sal)',d:'10-17 marzo',p:2862,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Ouril Agueda Hotel (Sal)',d:'10-17 marzo',p:1511,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Occidental Boa Vista Beach',d:'3-10 marzo',p:2974.66,x:'Prezzo più basso di marzo'}},
+ mauritius:{
+  'Alpitour':{h:'Bravo Mauricia',d:'9-17 maggio',p:3948,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclubstyle Canonnier Beachcomber Golf Resort & Spa',d:'9-17 maggio',p:4800,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Le Palmiste Resort & Spa',d:'9-17 maggio',p:3281,x:'Trasferimenti inclusi'},
+  'Veratour':{h:'Veraclub Villas Caroline',d:'2-10 maggio',p:4858.74,x:'Prezzo più basso di maggio'}},
+ seychelles:{
+  'Alpitour':{h:"Cote D'Or Lodge (Praslin)",d:'24 gennaio - 1 febbraio',p:5148,x:'Bagagli e trasferimenti inclusi'}},
+ madagascar:{
+  'Alpitour':{h:'Alpiclub Amarina (Nosy Be)',d:'11-19 maggio',p:4586,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Royal Andilana Resort & Spa',d:'11-19 maggio',p:4982,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Andilana Belvedere Hotel',d:'11-19 maggio',p:3895,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Palm Beach & SPA (Nosy Be)',d:'11-19 maggio',p:4015.06,x:'Prezzo più basso di maggio'}},
+ zanzibar:{
+  'Alpitour':{h:'Bravo Smart Palumbo Mnemba View Resort',d:'24-31 gennaio',p:3340,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Searesort Diamonds Mapenzi Beach',d:'24-31 gennaio',p:4230,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Blu Marlin Beach Resort',d:'23-31 gennaio',p:2972,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Zanzibar Village',d:'9-17 gennaio',p:4918.76,x:'Prezzo più basso di gennaio'}},
+ marocco:{
+  'Alpitour':{h:'Searesort Kenzi Agdal Medina (Marrakech)',d:'24-31 gennaio',p:2866,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Kasbah Le Mirage & Spa',d:'24-31 gennaio',p:868,x:'Trasferimenti inclusi; '+BAG}},
+ fuerteventura:{
+  'Alpitour':{h:'Alpiclub SBH Monica Beach Resort',d:'31 gennaio - 7 febbraio',p:1943,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Searesort Alua Suites Fuerteventura',d:'31 gennaio - 7 febbraio',p:2564,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Appartamenti Maxorata Beach',d:'31 gennaio - 7 febbraio',p:1439,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Jandia',d:'10-17 gennaio',p:2049.54,x:'Prezzo più basso di gennaio'}},
+ tenerife:{
+  'Alpitour':{h:'Alpiclub Jacaranda',d:'31 gennaio - 7 febbraio',p:1851,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Searesort Hovima Suites Costa Adeje',d:'31 gennaio - 7 febbraio',p:2502,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Coral Teide Mar Aparthotel',d:'31 gennaio - 7 febbraio',p:1027,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Experience Veraclub Gala',d:'10-17 gennaio',p:2331.2,x:'Prezzo più basso di gennaio'}},
+ lanzarote:{
+  'Alpitour':{h:'Alpiselect THB Tropical Island',d:'30 gennaio - 6 febbraio',p:1494,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Aequora Lanzarote Suites',d:'30 gennaio - 6 febbraio',p:2099,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Bluesea Costa Teguise Garden',d:'30 gennaio - 6 febbraio',p:1277,x:'Trasferimenti inclusi; '+BAG}},
+ grancanaria:{
+  'Alpitour':{h:'Alpiselect Abora Continental by Lopesan',d:'5-12 febbraio',p:2102,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:"Searesort Barceló Margaritas",d:'5-12 febbraio',p:2271,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Appartamenti Turbo Club',d:'5-12 febbraio',p:1572,x:'Trasferimenti inclusi; '+BAG}},
+ tunisia:{
+  'Alpitour':{h:'Alpiclub Telemaque (Djerba)',d:'17-24 maggio',p:1134,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Nour Palace',d:'17-24 maggio',p:1229,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Golden Tulip President Hotel',d:'17-24 maggio',p:782,x:'Trasferimenti inclusi; '+BAG}},
+ messico:{
+  'Alpitour':{h:'HM Playa del Carmen',d:'31 gennaio - 7 febbraio',p:3886,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Illusion Boutique Hotel',d:'31 gennaio - 7 febbraio',p:2303,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Tulum Riviera',d:'14-22 gennaio',p:4862.08,x:'Prezzo più basso di gennaio'}},
+ repdominicana:{
+  'Alpitour':{h:'Bravo Viva Miches',d:'23-30 gennaio',p:2930,x:'Bagagli e trasferimenti inclusi'},
+  'Francorosso':{h:'Seaclub Catalonia Bavaro Beach',d:'23-30 gennaio',p:3359,x:'Bagagli e trasferimenti inclusi'},
+  'Eden Viaggi':{h:'Vibe Residences Dominicus',d:'25 gennaio - 1 febbraio',p:2241,x:'Trasferimenti inclusi; '+BAG},
+  'Veratour':{h:'Veraclub Sunscape Dominicus',d:'29 gennaio - 6 febbraio',p:4817.58,x:'Prezzo più basso di gennaio'}}
+};
+const eur=v=>{const [i,dc]=v.toFixed(2).split('.');return '€ '+i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dc!=='00'?','+dc:'')};
+const $=q=>document.querySelector(q);
+const enc=encodeURIComponent;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');
+$('#apt').innerHTML=APT.map(a=>`<option value="${a.c}">${a.n}</option>`).join('');
+$('#notti').innerHTML=[3,4,5,6,7,8,9,10,11,12,13,14].map(n=>`<option${n===7?' selected':''}>${n}</option>`).join('');
+const d0=new Date();d0.setDate(d0.getDate()+30);d0.setDate(d0.getDate()+((7-d0.getDay())%7));
+$('#data').value=iso(d0);$('#data').min=iso(new Date());
+
+try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
+
+function links(q){
+  const m=META[q.meta],a=APT.find(x=>x.c===q.apt),n=+q.notti,ad=+q.adulti,ov=m.ovn||0;
+  const out=new Date(q.data+'T12:00:00');const back=new Date(out);back.setDate(back.getDate()+n);
+  const backE=new Date(out);backE.setDate(backE.getDate()+n+ov);
+  const ym=q.data.slice(0,4)+q.data.slice(5,7);
+  const nomeU=(a.c+'|'+a.n).toUpperCase();
+  const alp='https://www.alpitour.it/ricerca?tipology=PACKET&search='+enc(m.an)+'&startDate='+q.data+'&rooms=1&totalPerson='+ad+'&adultsRoom1='+ad+
+    '&keys='+enc(m.alp)+'&type=location&name='+enc(m.an)+'&durationFrom='+Math.max(1,n-1)+'&durationTo='+(n+1)+'&extendedRange=true&airportCode='+a.c+'&airportName='+enc(nomeU)+'&vehicles=0';
+  const eden='https://www.edenviaggi.it/risultati-ricerca?tipology=PACKET&startDate='+q.data+'&endDate='+iso(backE)+'&rooms=1&adultsRoom1='+ad+'&childrenRoom1=0&adultsRoom2=0&childrenRoom2=0&adultsRoom3=0&childrenRoom3=0&keys='+enc(m.alp)+
+    '&type=location&searchName='+enc(m.an)+'&search='+enc(m.n)+'&extendedRange=true&nights='+(n+ov)+'&airportCode='+a.c+'&departurePort='+enc(nomeU)+'&flightType=ALL';
+  const VP={2:{p:'2%2C6%2C33%2C7',t:'OVER18%2CPACKAGE'},3:{p:'778%2C453%2C761%2C666',t:'PACKAGE%2CSLAND%2CPACKAGE5'},4:{p:'7219%2C2650',t:'OVER18%2CPACKAGE'},5:{p:'2637',t:'PACKAGE'}};const vp=VP[m.vp]||{p:'2303%2C1496%2C2304%2C2305',t:'PACKAGE%2CSLAND%2CCRO'};
+  const vera=!m.vera?null:'https://www.veratour.it/booking/booking.cfm?tick=1&search_prp_1='+vp.p+'&search_prp_4='+(a.v||'')+'&search_destinazione='+enc(m.n)+'&search_codrisorsa='+enc(m.vera)+
+    '&search_vendibile=false%2Ctrue&search_tipoprodotto='+vp.t+'&search_qtafigli=&search_tipologiecms=&search_pknodidestcms=1&search_pknodocms=&search_startdate='+ym+'&search_enddate=&search_durata=&search_listapax='+ad+'_0_0&search_numcamere=1&search_eta=';
+  const fut=!m.fut?null:'https://www.futuravacanze.it/cerca-vacanza/volo_soggiorno/'+m.fut.slug+'?id='+m.fut.id+'&dtype='+m.fut.dt+'&type=volo_soggiorno&t=volo_soggiorno&date[date]='+enc(q.data+'T12:00:00.000Z')+'&date[days]='+n+'&guest[]='+ad+'_0_0&airports[]='+a.c;
+  const val=!m.val?null:'https://booking.valtur.com/risultati-ricerca?destinations='+m.val+'&checkin='+q.data+'&checkout='+iso(back)+'&flies='+a.c+'&smartflies='+a.c+'&ships=&nrooms=1&paxrooms[0][ad]='+ad+'&paxrooms[0][ch]=0&valtur=true';
+  const no=op=>op+' non ha proposte per '+m.n+'.';
+  return [
+   {op:'Alpitour',u:alp,dt:'dal '+fmt(out)+', '+Math.max(1,n-1)+'-'+(n+1)+' notti',nota:'Mostra anche le partenze nei giorni vicini.'},
+   {op:'Francorosso',u:m.fr===false?null:alp,dt:'dal '+fmt(out)+', '+Math.max(1,n-1)+'-'+(n+1)+' notti',nota:m.fr===false?no('Francorosso'):'Si apre su alpitour.it: nei filtri a sinistra scegli il marchio Francorosso.'},
+   {op:'Eden Viaggi',u:eden,dt:fmt(out)+' → '+fmt(back),nota:'Con il calendario dei prezzi migliori del mese.'},
+   {op:'Veratour',u:vera,dt:'partenze di '+MESIL[out.getMonth()]+' '+out.getFullYear(),nota:!m.vera?(m.veraNote||no('Veratour')):a.v?'Mostra tutte le partenze del mese: scegli la data sul sito.':'Nessuna partenza Veratour da '+a.n+': vedrai le partenze da tutti gli aeroporti.'},
+   {op:'Futura',u:fut,dt:fmt(out)+', '+n+' notti',nota:m.fut?'Data flessibile di qualche giorno. Le partenze sono di solito settimanali.':no('Futura')},
+   {op:'Valtur',u:val,dt:fmt(out)+' → '+fmt(back),nota:m.val?m.valNote:no('Valtur')}
+  ];
+}
+function fmt(d){return d.getDate()+' '+MESI[d.getMonth()].toLowerCase()}
+
+function render(){
+  const q={meta:$('#meta').value,apt:$('#apt').value,data:$('#data').value,notti:$('#notti').value,adulti:$('#adulti').value};
+  try{localStorage.setItem('cv',JSON.stringify(q))}catch(e){}
+  const m=META[q.meta],a=APT.find(x=>x.c===q.apt);
+  if(!q.data){$('#ris').innerHTML='<div class="empty">Scegli una data di partenza per vedere le proposte.</div>';return}
+  $('#rtit').textContent=`${m.n} da ${a.n}`;
+  $('#rsub').textContent=`${q.adulti} ${q.adulti==='1'?'adulto':'adulti'} · ${q.notti} notti · ogni pulsante apre le proposte del tour operator in una nuova scheda`;
+  const PR=PREZZI[q.meta]||{};const vals=Object.values(PR).map(v=>v.p);const minP=vals.length?Math.min(...vals):null;
+  const L=links(q).sort((x,y)=>((PR[x.op]||{}).p||9e9)-((PR[y.op]||{}).p||9e9));
+  $('#ris').innerHTML=L.map(l=>{const r=PR[l.op];return `<article class="pass${r&&r.p===minP?' best':''}">
+    <div class="top"><h3>${l.op}</h3></div>
+    ${r?`<div class="price"><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div><div class="px">${r.x}</div></div>`:''}
+    <div class="body">
+      <div class="row"><span>Volo da</span><span>${a.c}</span></div>
+      <div class="row"><span>Date</span><span>${l.dt}</span></div>
+      <div class="row"><span>Persone</span><span>${q.adulti} ${q.adulti==='1'?'adulto':'adulti'}</span></div>
+      <p class="note">${l.nota}</p>
+      ${l.u?`<a class="cta" href="${l.u}" target="_blank" rel="noopener">Vedi le offerte ${l.op}</a>`:`<a class="cta" aria-disabled="true">Nessuna proposta per questa meta</a>`}
+    </div></article>`}).join('');
+  $('#ril').textContent=`Prezzi a partire da, rilevati sui siti dei tour operator il ${RIL.data} (${RIL.cond}). Per la tua ricerca il prezzo aggiornato è quello che trovi cliccando sul pulsante.`;
+  const mo=new Date(q.data+'T12:00:00').getMonth();
+  $('#stit').textContent=`Quando andare a ${m.n}`;
+  $('#strip').innerHTML=m.s.map((v,i)=>`<div class="l${v}${i===mo?' cur':''}" title="${MESIL[i]}: ${LIV[v]}">${MESI[i]}<small>${m.tm[i]}°</small></div>`).join('');
+  $('#facts').innerHTML=`<div class="fact"><b>A ${MESIL[mo]}</b>${LIV[m.s[mo]]}, massime intorno ai ${m.tm[mo]} °C</div>
+    <div class="fact"><b>Volo dall'Italia</b>${m.volo}</div><div class="fact"><b>Fuso orario</b>${m.fuso}</div>
+    <div class="fact"><b>Documenti</b>${m.doc}</div>`;
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
+['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
+render();
+}
+</script>
+</body>
+</html>
