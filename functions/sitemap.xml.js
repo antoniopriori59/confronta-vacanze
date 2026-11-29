@@ -3,7 +3,7 @@ export async function onRequestGet({env}){
   const {v:META}=await leggi(env,'META');
   const {agg}=await leggi(env,'PREZZI');
   const lm=(agg||new Date().toISOString()).slice(0,10);
-  const u=['https://confrontavacanze.it/',...Object.values(META||{}).map(m=>'https://confrontavacanze.it/vacanze/'+slug(m.n))];
+  const u=['https://confrontavacanze.it/','https://confrontavacanze.it/crociere',...Object.values(META||{}).map(m=>'https://confrontavacanze.it/vacanze/'+slug(m.n))];
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(x=>`  <url><loc>${esc(x)}</loc><lastmod>${lm}</lastmod></url>`).join('\n')+'\n</urlset>\n';
   return new Response(xml,{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=3600'}});
 }
