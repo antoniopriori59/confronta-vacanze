@@ -123,7 +123,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
   <div class="wrap">
     <div class="brand"><b>Confronta</b>Vacanze</div>
     <h1 id="t_tit">Una sola ricerca e seleziona la tua vacanza</h1>
-    <p id="t_intro">Scegli meta, aeroporto, data e persone: ti portiamo direttamente sulle proposte disponibili di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura e Valtur. Scegli il tuo albergo, verifica le offerte in corso e prenota sul sito che preferisci o presso le agenzie di viaggio.</p>
+    <p id="t_intro">Scegli meta, aeroporto, data e persone: ti portiamo direttamente sulle proposte disponibili di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura, Valtur, Baobab e I Grandi Viaggi. Scegli il tuo albergo, verifica le offerte in corso e prenota sul sito che preferisci o presso le agenzie di viaggio.</p>
     <form id="f">
       <div><label for="meta">Destinazione</label><select id="meta"></select></div>
       <div><label for="apt">Aeroporto di partenza</label><select id="apt"></select></div>
@@ -350,6 +350,8 @@ try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){['meta','apt','
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
 if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
 
+const BB={sharm:'nilo-e-mar-rosso/sharm-el-sheikh',hurghada:'nilo-e-mar-rosso/hurghada',marsa:'nilo-e-mar-rosso/marsa-alam',kenya:'africa/kenya',zanzibar:'africa/zanzibar',mauritius:'africa/mauritius',fuerteventura:'canarie/fuerteventura',lanzarote:'canarie/lanzarote',tenerife:'canarie/tenerife',grancanaria:'canarie/gran-canaria',repdominicana:'caraibi/repubblica-dominicana',messico:'caraibi/messico',marocco:'marocco/tour-marocco',tunisia:'tunisia/strutture-tunisia'};
+const IG={sharm:'mar-rosso',hurghada:'mar-rosso',marsa:'mar-rosso',kenya:'kenya',zanzibar:'zanzibar',maldive:'oceano-indiano',seychelles:'oceano-indiano',messico:'messico',marocco:'marocco'};
 function links(q){
   const m=META[q.meta],a=APT.find(x=>x.c===q.apt),n=+q.notti,ad=+q.adulti,ov=m.ovn||0;
   const out=new Date(q.data+'T12:00:00');const back=new Date(out);back.setDate(back.getDate()+n);
@@ -372,7 +374,9 @@ function links(q){
    {op:'Eden Viaggi',u:eden,dt:fmt(out)+' → '+fmt(back),nota:'Con il calendario dei prezzi migliori del mese.'},
    {op:'Veratour',u:vera,dt:'partenze di '+MESIL[out.getMonth()]+' '+out.getFullYear(),nota:!m.vera?(m.veraNote||no('Veratour')):a.v?'Mostra tutte le partenze del mese: scegli la data sul sito.':'Nessuna partenza Veratour da '+a.n+': vedrai le partenze da tutti gli aeroporti.'},
    {op:'Futura',u:fut,dt:fmt(out)+', '+n+' notti',nota:m.fut?'Data flessibile di qualche giorno. Le partenze sono di solito settimanali.':no('Futura')},
-   {op:'Valtur',u:val,dt:fmt(out)+' → '+fmt(back),nota:m.val?m.valNote:no('Valtur')}
+   {op:'Valtur',u:val,dt:fmt(out)+' → '+fmt(back),nota:m.val?m.valNote:no('Valtur')},
+   {op:'Baobab',u:BB[q.meta]?'https://baobab.it/destinazioni/'+BB[q.meta]+'/':null,dt:'voli e strutture della stagione',nota:BB[q.meta]?'Baobab vende tramite le agenzie di viaggio: sul sito trovi voli e strutture, il preventivo te lo fa la tua agenzia.':no('Baobab')},
+   {op:'I Grandi Viaggi',u:IG[q.meta]?'https://www.igrandiviaggi.it/'+IG[q.meta]+'.cfm':null,dt:'villaggi e tour della meta',nota:IG[q.meta]?'Scegli la struttura e calcola il preventivo con le tue date e il tuo aeroporto.':no('I Grandi Viaggi')}
   ];
 }
 const MN=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
