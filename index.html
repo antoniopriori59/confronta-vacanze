@@ -169,9 +169,7 @@ const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','D
 const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const LIV=['Sconsigliato','Discreto','Buono','Ideale'];
 const APT=[
- {c:'MXP',n:'Milano Malpensa',v:45},{c:'BGY',n:'Bergamo Orio al Serio',v:84},{c:'FCO',n:'Roma Fiumicino',v:48},
- {c:'BLQ',n:'Bologna',v:47},{c:'VRN',n:'Verona',v:50},{c:'VCE',n:'Venezia',v:107},
- {c:'TRN',n:'Torino',v:null},{c:'NAP',n:'Napoli',v:93},{c:'BRI',n:'Bari',v:85}];
+ {c:'MXP',n:'Milano Malpensa',v:45},{c:'FCO',n:'Roma Fiumicino',v:48},{c:'NAP',n:'Napoli',v:93}];
 const EG="passaporto, oppure carta d'identità valida per l'espatrio con 2 foto tessera; visto all'arrivo";
 const EGS=[2,2,3,3,2,1,1,1,2,3,3,2];
 let META={
@@ -316,6 +314,7 @@ $('#data').value=iso(d0);$('#data').min=iso(new Date());
 
 try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
+if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
 
 function links(q){
   const m=META[q.meta],a=APT.find(x=>x.c===q.apt),n=+q.notti,ad=+q.adulti,ov=m.ovn||0;
