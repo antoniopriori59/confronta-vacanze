@@ -7,6 +7,8 @@ export function prezzoMinimo(dati,meta,apt){
   const oggi=lunedi(new Date());let min=Infinity;
   const cal=(((dati.CAL||{})[meta]||{})[apt])||{};
   for(const [w,ops] of Object.entries(cal)){ if(w<oggi) continue; for(const o of Object.values(ops||{})){ if(o&&o.p>0&&o.p<min) min=o.p } }
+  const mesi=(((dati.CALM||{})[meta]||{})[apt])||{};const ora=new Date().toISOString().slice(0,7);
+  for(const [m,ops] of Object.entries(mesi)){ if(m<ora) continue; for(const o of Object.values(ops||{})){ if(o&&o.p>0&&o.p<min) min=o.p } }
   if(apt==='MXP'){ for(const o of Object.values((dati.PREZZI||{})[meta]||{})){ if(o&&o.p>0&&o.p<min) min=o.p } }
   return isFinite(min)?min:null;
 }
@@ -31,7 +33,7 @@ const eur=v=>'€ '+Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'
 export async function controlla(env){
   if(!env.DB) return {errore:'db'};
   await tabella(env.DB);
-  const kv=(await env.DB.prepare("SELECT k,v FROM kv WHERE k IN ('META','PREZZI','CAL')").all()).results;
+  const kv=(await env.DB.prepare("SELECT k,v FROM kv WHERE k IN ('META','PREZZI','CAL','CALM')").all()).results;
   const dati={};for(const r of kv){try{dati[r.k]=JSON.parse(r.v)}catch(e){}}
   const lista=(await env.DB.prepare("SELECT * FROM avvisi").all()).results;
   const APTN={MXP:'Milano Malpensa',FCO:'Roma Fiumicino',NAP:'Napoli'};
