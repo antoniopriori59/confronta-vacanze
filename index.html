@@ -141,7 +141,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <p id="t_intro">Scegli meta, aeroporto, data e persone: ti mostriamo le proposte di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura, Valtur, Baobab e I Grandi Viaggi in un'unica pagina. Ogni proposta è diversa per albergo e trattamento: scegli quella giusta per te e prenota sul sito del tour operator o in agenzia di viaggi.</p>
     <form id="f">
       <div><label for="tipo">Tipo di vacanza</label><select id="tipo"></select></div>
-      <div><label for="meta">Destinazione</label><select id="meta"></select></div>
+      <div><label for="meta">Destinazione <span id="mese_lbl"></span></label><select id="meta"></select></div>
       <div><label for="apt">Aeroporto di partenza</label><select id="apt"></select></div>
       <div><label for="data">Data di partenza</label><input type="date" id="data" required></div>
       <div><label for="notti">Notti</label><select id="notti"></select></div>
@@ -180,7 +180,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 <section class="band" id="destinazioni">
   <div class="wrap">
     <h2>Che vacanza cerchi?</h2>
-    <p class="mute">Scegli il tipo di vacanza e la meta: ti mostriamo le proposte dei tour operator, il periodo migliore e le informazioni utili.</p>
+    <p class="mute">Scegli il tipo di vacanza e la meta: ti diciamo quali sono ideali nel mese in cui vuoi partire e ti mostriamo le proposte dei tour operator.</p>
     <div id="dgrid"></div>
     <p><a class="crociera" href="/crociere">Cerchi una crociera? Le proposte MSC e Costa per zona e porto di partenza →</a></p>
   </div>
@@ -382,14 +382,15 @@ const TIPI=[['Mar Rosso','Mare e barriera corallina a poche ore di volo',['sharm
  ['Safari e mare','Il safari nei parchi e poi le spiagge dell\'Oceano Indiano',['kenya']],
  ['Mare e cultura','Spiagge, città storiche e mercati a due passi dall\'Italia',['marocco','tunisia']]];
 const tipoDi=k=>{const t=TIPI.find(x=>x[2].includes(k));return t?t[0]:''};
-function fillMeta(){const el=$('#meta'),cur=VSEL.get.call(el),t=$('#tipo').value,opt=k=>`<option value="${k}">${META[k].n}</option>`;
-  let h;if(t){const g=TIPI.find(x=>x[0]===t);h=(g?g[2]:[]).filter(k=>META[k]).map(opt).join('')}
-  else{const us=new Set();h=TIPI.map(([n,,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>us.add(k));return v.length?`<optgroup label="${n}">${v.map(opt).join('')}</optgroup>`:''}).join('');
-    const al=Object.keys(META).filter(k=>!us.has(k));if(al.length)h+=`<optgroup label="Altre mete">${al.map(opt).join('')}</optgroup>`}
+function fillMeta(){const el=$('#meta'),cur=VSEL.get.call(el),t=$('#tipo').value,dv=$('#data').value,mi=dv?+dv.slice(5,7)-1:-1,lv=k=>{const a=META[k].s;return mi>=0&&a&&a[mi]!=null?a[mi]:-1},ord=ks=>ks.slice().sort((a,b)=>lv(b)-lv(a)),opt=k=>`<option value="${k}">${META[k].n}${lv(k)>=0?' · '+LIV[lv(k)].toLowerCase():''}</option>`;
+  let h;if(t){const g=TIPI.find(x=>x[0]===t);h=ord((g?g[2]:[]).filter(k=>META[k])).map(opt).join('')}
+  else{const us=new Set();h=TIPI.map(([n,,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>us.add(k));return v.length?`<optgroup label="${n}">${ord(v).map(opt).join('')}</optgroup>`:''}).join('');
+    const al=Object.keys(META).filter(k=>!us.has(k));if(al.length)h+=`<optgroup label="Altre mete">${ord(al).map(opt).join('')}</optgroup>`}
   el.innerHTML=h;if([...el.options].some(o=>o.value===cur))VSEL.set.call(el,cur)}
 const VSEL=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
 Object.defineProperty($('#meta'),'value',{configurable:true,get(){return VSEL.get.call(this)},set(v){if(v&&META[v]&&![...this.options].some(o=>o.value===v)){$('#tipo').value=tipoDi(v);fillMeta()}VSEL.set.call(this,v)}});
 $('#tipo').innerHTML='<option value="">Tutti i tipi</option>'+TIPI.map(([n])=>`<option>${n}</option>`).join('');
+function aggMeseLbl(){const dv=$('#data').value;$('#mese_lbl').textContent=dv?'· periodo di '+MESIL[+dv.slice(5,7)-1]:''}
 fillMeta();
 $('#tipo').addEventListener('change',()=>{fillMeta();render();meteo()});
 $('#apt').innerHTML=APT.map(a=>`<option value="${a.c}">${a.n}</option>`).join('');
@@ -401,6 +402,7 @@ try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){if(v.tipo!==und
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
 if(window.CV_DEST)$('#backhome').hidden=false;
 if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
+fillMeta();aggMeseLbl();
 
 const BB={sharm:'nilo-e-mar-rosso/sharm-el-sheikh',hurghada:'nilo-e-mar-rosso/hurghada',marsa:'nilo-e-mar-rosso/marsa-alam',kenya:'africa/kenya',zanzibar:'africa/zanzibar',mauritius:'africa/mauritius',fuerteventura:'canarie/fuerteventura',lanzarote:'canarie/lanzarote',tenerife:'canarie/tenerife',grancanaria:'canarie/gran-canaria',repdominicana:'caraibi/repubblica-dominicana',messico:'caraibi/messico',marocco:'marocco/tour-marocco',tunisia:'tunisia/strutture-tunisia'};
 const IG={sharm:'mar-rosso',hurghada:'mar-rosso',marsa:'mar-rosso',kenya:'kenya',zanzibar:'zanzibar',maldive:'oceano-indiano',seychelles:'oceano-indiano',messico:'messico',marocco:'marocco'};
@@ -524,6 +526,7 @@ function meteo(){
 }
 $('#meta').addEventListener('change',meteo);
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#data').addEventListener('change',()=>{fillMeta();aggMeseLbl()});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
 const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>Vedi le proposte</span></a>`;
