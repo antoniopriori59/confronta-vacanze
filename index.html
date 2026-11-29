@@ -140,6 +140,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <h1 id="t_tit">Le proposte dei tour operator, in un'unica ricerca</h1>
     <p id="t_intro">Scegli meta, aeroporto, data e persone: ti mostriamo le proposte di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura, Valtur, Baobab e I Grandi Viaggi in un'unica pagina. Ogni proposta è diversa per albergo e trattamento: scegli quella giusta per te e prenota sul sito del tour operator o in agenzia di viaggi.</p>
     <form id="f">
+      <div><label for="tipo">Tipo di vacanza</label><select id="tipo"></select></div>
       <div><label for="meta">Destinazione</label><select id="meta"></select></div>
       <div><label for="apt">Aeroporto di partenza</label><select id="apt"></select></div>
       <div><label for="data">Data di partenza</label><input type="date" id="data" required></div>
@@ -374,13 +375,29 @@ const enc=encodeURIComponent;
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
-$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');
+const TIPI=[['Mar Rosso','Mare e barriera corallina a poche ore di volo',['sharm','hurghada','marsa']],
+ ['Mare tutto l\'anno','Sole e clima mite anche d\'inverno, vicino all\'Italia',['tenerife','grancanaria','fuerteventura','lanzarote','capoverde']],
+ ['Isole tropicali','Spiagge bianche e mare cristallino nell\'Oceano Indiano',['maldive','mauritius','seychelles','zanzibar','madagascar']],
+ ['Caraibi e Messico','Mare caraibico, natura e siti maya',['repdominicana','messico']],
+ ['Safari e mare','Il safari nei parchi e poi le spiagge dell\'Oceano Indiano',['kenya']],
+ ['Mare e cultura','Spiagge, città storiche e mercati a due passi dall\'Italia',['marocco','tunisia']]];
+const tipoDi=k=>{const t=TIPI.find(x=>x[2].includes(k));return t?t[0]:''};
+function fillMeta(){const el=$('#meta'),cur=VSEL.get.call(el),t=$('#tipo').value,opt=k=>`<option value="${k}">${META[k].n}</option>`;
+  let h;if(t){const g=TIPI.find(x=>x[0]===t);h=(g?g[2]:[]).filter(k=>META[k]).map(opt).join('')}
+  else{const us=new Set();h=TIPI.map(([n,,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>us.add(k));return v.length?`<optgroup label="${n}">${v.map(opt).join('')}</optgroup>`:''}).join('');
+    const al=Object.keys(META).filter(k=>!us.has(k));if(al.length)h+=`<optgroup label="Altre mete">${al.map(opt).join('')}</optgroup>`}
+  el.innerHTML=h;if([...el.options].some(o=>o.value===cur))VSEL.set.call(el,cur)}
+const VSEL=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+Object.defineProperty($('#meta'),'value',{configurable:true,get(){return VSEL.get.call(this)},set(v){if(v&&META[v]&&![...this.options].some(o=>o.value===v)){$('#tipo').value=tipoDi(v);fillMeta()}VSEL.set.call(this,v)}});
+$('#tipo').innerHTML='<option value="">Tutti i tipi</option>'+TIPI.map(([n])=>`<option>${n}</option>`).join('');
+fillMeta();
+$('#tipo').addEventListener('change',()=>{fillMeta();render();meteo()});
 $('#apt').innerHTML=APT.map(a=>`<option value="${a.c}">${a.n}</option>`).join('');
 $('#notti').innerHTML=[3,4,5,6,7,8,9,10,11,12,13,14].map(n=>`<option${n===7?' selected':''}>${n}</option>`).join('');
 const d0=new Date();d0.setDate(d0.getDate()+30);d0.setDate(d0.getDate()+((7-d0.getDay())%7));
 $('#data').value=iso(d0);$('#data').min=iso(new Date());
 
-try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){if(v.tipo!==undefined&&TIPI.some(x=>x[0]===v.tipo)){$('#tipo').value=v.tipo;fillMeta()}['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
 if(window.CV_DEST)$('#backhome').hidden=false;
 if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
@@ -462,7 +479,7 @@ function lastMinute(){
 $('#lmgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__lm||[])[+b.dataset.i];if(!t)return;$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();meteo();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 function render(){
   const q={meta:$('#meta').value,apt:$('#apt').value,data:$('#data').value,notti:$('#notti').value,adulti:$('#adulti').value};
-  try{localStorage.setItem('cv',JSON.stringify(q))}catch(e){}
+  try{localStorage.setItem('cv',JSON.stringify(Object.assign({tipo:$('#tipo').value},q)))}catch(e){}
   const m=META[q.meta],a=APT.find(x=>x.c===q.apt);
   if(!q.data){$('#ris').innerHTML='<div class="empty">Scegli una data di partenza per vedere le proposte.</div>';return}
   $('#rtit').textContent=`${m.n} da ${a.n}`;
@@ -509,12 +526,6 @@ $('#meta').addEventListener('change',meteo);
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
 const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const TIPI=[['Mar Rosso','Mare e barriera corallina a poche ore di volo',['sharm','hurghada','marsa']],
- ['Mare tutto l\'anno','Sole e clima mite anche d\'inverno, vicino all\'Italia',['tenerife','grancanaria','fuerteventura','lanzarote','capoverde']],
- ['Isole tropicali','Spiagge bianche e mare cristallino nell\'Oceano Indiano',['maldive','mauritius','seychelles','zanzibar','madagascar']],
- ['Caraibi e Messico','Mare caraibico, natura e siti maya',['repdominicana','messico']],
- ['Safari e mare','Il safari nei parchi e poi le spiagge dell\'Oceano Indiano',['kenya']],
- ['Mare e cultura','Spiagge, città storiche e mercati a due passi dall\'Italia',['marocco','tunisia']]];
 function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>Vedi le proposte</span></a>`;
   let h=TIPI.map(([t,d,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>usate.add(k));return v.length?`<div class="tipo"><h3>${t}</h3><p>${d}</p><div class="dest">${v.map(card).join('')}</div></div>`:''}).join('');
   const altre=Object.keys(META).filter(k=>!usate.has(k));if(altre.length)h+=`<div class="tipo"><h3>Altre mete</h3><div class="dest">${altre.map(card).join('')}</div></div>`;
@@ -547,7 +558,7 @@ if('serviceWorker' in navigator&&!NATIVE)window.addEventListener('load',()=>navi
 render();meteo();
 fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j)return;
-  if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');if(META[cur])$('#meta').value=cur;dlist();prefMostra();}
+  if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;fillMeta();if(META[cur])$('#meta').value=cur;dlist();prefMostra();}
   if(j.PREZZI&&Object.keys(j.PREZZI).length){PREZZI=j.PREZZI;dgrid();}
   if(j.CAL)CAL=j.CAL;
   if(j.CALM)CALM=j.CALM;
