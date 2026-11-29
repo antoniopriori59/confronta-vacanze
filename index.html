@@ -98,6 +98,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cc .b{display:flex;gap:8px}.cc button{border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer}
 .cc .no{background:var(--s0);color:var(--ink)}.cc .si{background:var(--lag);color:#fff}
 .foot a{color:inherit}
+.back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font:600 15px Inter,sans-serif;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;margin-bottom:18px}
 [hidden]{display:none!important}
 .dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:18px}
 .dest a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -121,7 +122,8 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 
 <header class="band hero">
   <div class="wrap">
-    <div class="brand"><b>Confronta</b>Vacanze</div>
+    <a class="back" id="backhome" href="/" hidden aria-label="Torna alla home page">← Torna alla home</a>
+    <a class="brand" href="/" style="display:block;text-decoration:none"><b>Confronta</b>Vacanze</a>
     <h1 id="t_tit">Una sola ricerca e seleziona la tua vacanza</h1>
     <p id="t_intro">Scegli meta, aeroporto, data e persone: ti portiamo direttamente sulle proposte disponibili di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura, Valtur, Baobab e I Grandi Viaggi. Scegli il tuo albergo, verifica le offerte in corso e prenota sul sito che preferisci o presso le agenzie di viaggio.</p>
     <form id="f">
@@ -350,6 +352,7 @@ $('#data').value=iso(d0);$('#data').min=iso(new Date());
 
 try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
+if(window.CV_DEST)$('#backhome').hidden=false;
 if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
 
 const BB={sharm:'nilo-e-mar-rosso/sharm-el-sheikh',hurghada:'nilo-e-mar-rosso/hurghada',marsa:'nilo-e-mar-rosso/marsa-alam',kenya:'africa/kenya',zanzibar:'africa/zanzibar',mauritius:'africa/mauritius',fuerteventura:'canarie/fuerteventura',lanzarote:'canarie/lanzarote',tenerife:'canarie/tenerife',grancanaria:'canarie/gran-canaria',repdominicana:'caraibi/repubblica-dominicana',messico:'caraibi/messico',marocco:'marocco/tour-marocco',tunisia:'tunisia/strutture-tunisia'};
