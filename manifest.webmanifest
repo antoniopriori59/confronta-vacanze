@@ -1,0 +1,16 @@
+{
+  "name": "Confronta Vacanze",
+  "short_name": "Confronta Vacanze",
+  "description": "Confronta i prezzi delle vacanze dei tour operator in una sola ricerca.",
+  "lang": "it",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a5c63",
+  "theme_color": "#0a5c63",
+  "icons": [
+    {"src": "/icona-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icona-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icona-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

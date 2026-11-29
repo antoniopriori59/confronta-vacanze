@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Confronta Vacanze</title>
+<title>Confronta Vacanze: confronta i prezzi delle vacanze dei tour operator</title>
+<meta name="description" content="Confronta in una sola ricerca i prezzi delle vacanze di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura e Valtur: Egitto, Kenya, Maldive, Canarie, Caraibi e altre mete.">
+<link rel="canonical" href="https://confrontavacanze.it/">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0a5c63">
+<link rel="icon" type="image/png" sizes="192x192" href="/icona-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Confronta Vacanze">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -150,6 +157,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <p id="t_foot">Confronta Vacanze è un servizio indipendente e non è affiliato ai tour operator citati. Prezzi, disponibilità e condizioni sono quelli pubblicati sui siti dei tour operator al momento della ricerca; la prenotazione avviene direttamente sul loro sito o presso le agenzie di viaggio.</p>
     <p id="t_ordine"><strong>Come ordiniamo i risultati.</strong> Per ogni destinazione mostriamo, per ciascun tour operator, il prezzo più basso trovato nella nostra rilevazione. I tour operator sono ordinati dal prezzo più basso al più alto; quelli senza un prezzo rilevato compaiono per ultimi. Nessun tour operator paga per comparire sul sito o per essere messo in evidenza.</p>
     <p id="t_prezzi"><strong>Prezzi indicativi.</strong> I prezzi sono rilevati sui siti dei tour operator alla data indicata e possono cambiare in qualsiasi momento, anche per disponibilità, date e aeroporto di partenza diversi. Fa fede solo il prezzo pubblicato dal tour operator al momento della prenotazione. Confronta Vacanze non vende viaggi e non è responsabile di eventuali differenze.</p>
+    <p id="dlist"></p>
     <p>Documenti per cittadini italiani: verifica sempre su viaggiaresicuri.it prima della partenza.</p>
     <p><a href="/privacy.html">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
@@ -307,6 +315,7 @@ const d0=new Date();d0.setDate(d0.getDate()+30);d0.setDate(d0.getDate()+((7-d0.g
 $('#data').value=iso(d0);$('#data').min=iso(new Date());
 
 try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
+if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
 
 function links(q){
   const m=META[q.meta],a=APT.find(x=>x.c===q.apt),n=+q.notti,ad=+q.adulti,ov=m.ovn||0;
@@ -394,14 +403,18 @@ function meteo(){
 $('#meta').addEventListener('change',meteo);
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
+const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function dlist(){$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
+dlist();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 render();meteo();
 fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j)return;
-  if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');if(META[cur])$('#meta').value=cur;}
+  if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');if(META[cur])$('#meta').value=cur;dlist();}
   if(j.PREZZI&&Object.keys(j.PREZZI).length)PREZZI=j.PREZZI;
   if(j.CAL)CAL=j.CAL;
   if(j.RIL&&j.RIL.data)RIL=j.RIL;
-  const T=j.TESTI||{};if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;if(T.footer)$('#t_foot').textContent=T.footer;
+  const T=j.TESTI||{};if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
   lastWx='';render();meteo();
 }).catch(()=>{});
 }
