@@ -57,6 +57,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cta{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--cor);color:#fff;font-weight:700;text-decoration:none}
 .cta:hover{background:var(--cor2)}
 .lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.nop{font-size:14px;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line)}
 .altn{display:none;font-size:13px;color:var(--mute);margin-top:6px}
 .price.alt .altn{display:block}
 .ol{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--lag);text-decoration:underline}
@@ -439,6 +440,7 @@ function getP(q,op){
   if(mm)return {r:mm,apt:q.apt,alt:q.adulti!=='2',mese:true};
   const r=(PREZZI[q.meta]||{})[op];if(!r)return null;
   const od=offData(r.d);
+  if(!od||Math.abs(new Date(od)-new Date(q.data))>14*864e5)return null;
   return {r,apt:'MXP',alt:q.adulti!=='2'||q.apt!=='MXP'||!od||Math.abs(new Date(od)-new Date(q.data))>4*864e5};
 }
 const APN=c=>(APT.find(a=>a.c===c)||{n:c}).n;
@@ -485,7 +487,7 @@ function render(){
   const L=links(q).sort((x,y)=>(((PX[x.op]||{r:{}}).r.p)?0:1)-(((PX[y.op]||{r:{}}).r.p)?0:1)||x.op.localeCompare(y.op,'it'));
   $('#ris').innerHTML=L.map(l=>{const g=PX[l.op],r=g&&g.r;return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
+    ${!r&&l.u&&!['Baobab','I Grandi Viaggi'].includes(l.op)?`<div class="nop">Per ${MESIL[+q.data.slice(5,7)-1]} non abbiamo ancora un prezzo rilevato: lo trovi sul sito del tour operator.</div>`:''}${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
