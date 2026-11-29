@@ -100,6 +100,16 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .foot a{color:inherit}
 .back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font:600 15px Inter,sans-serif;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;margin-bottom:18px}
 [hidden]{display:none!important}
+.lm{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:18px}
+.lm button{text-align:left;cursor:pointer;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.lm button:hover{border-color:var(--lag)}
+.lm b{font:700 17px Manrope,Inter,sans-serif}
+.lm .p{font:800 22px Manrope,Inter,sans-serif;color:var(--lag)}
+:root[data-theme=dark] .lm .p{color:#9fd6cf}
+.lm small{color:var(--mute);font-size:13px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:10px}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 0;color:var(--ink)}
 .dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:18px}
 .dest a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .dest a:hover{border-color:var(--lag)}
@@ -154,6 +164,14 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
   </div>
 </main>
 
+<section class="band" id="lastminute" hidden>
+  <div class="wrap">
+    <h2>Last minute</h2>
+    <p class="mute">Le partenze più economiche delle prossime tre settimane da Milano e Roma, 2 adulti, 7 notti. Tocca una proposta per vedere il confronto completo.</p>
+    <div class="lm" id="lmgrid"></div>
+  </div>
+</section>
+
 <section class="band" id="destinazioni">
   <div class="wrap">
     <h2>Le destinazioni</h2>
@@ -169,6 +187,13 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <div class="strip" id="strip"></div>
     <div class="legend"><span><i class="l3"></i>Ideale</span><span><i class="l2"></i>Buono</span><span><i class="l1"></i>Discreto</span><span><i class="l0"></i>Sconsigliato</span></div>
     <div class="facts" id="facts"></div>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <h2 id="faqtit">Domande frequenti</h2>
+    <div id="faqlist"></div>
   </div>
 </section>
 
@@ -401,6 +426,35 @@ function getP(q,op){
 const APN=c=>(APT.find(a=>a.c===c)||{n:c}).n;
 function fmt(d){return d.getDate()+' '+MESI[d.getMonth()].toLowerCase()}
 
+function faqDati(m){
+  const id=m.s.map((v,i)=>v===3?MESIL[i]:null).filter(Boolean),bu=m.s.map((v,i)=>v===2?MESIL[i]:null).filter(Boolean);
+  const mx=Math.max(...m.tm),mn=Math.min(...m.tm);
+  const out=[];
+  out.push({q:`Qual è il periodo migliore per andare a ${m.n}?`,a:id.length?`I mesi ideali sono ${id.join(', ')}.${bu.length?' Buoni anche '+bu.join(', ')+'.':''}`:`Il periodo più favorevole è ${bu.join(', ')}.`});
+  out.push({q:`Che temperature ci sono a ${m.n}?`,a:`Le temperature massime medie vanno da circa ${mn} °C a ${mx} °C: il mese più fresco è ${MESIL[m.tm.indexOf(mn)]}, il più caldo ${MESIL[m.tm.indexOf(mx)]}.`});
+  out.push({q:`Quanto dura il volo dall'Italia per ${m.n}?`,a:m.volo.charAt(0).toUpperCase()+m.volo.slice(1)+'.'});
+  out.push({q:`Che differenza di fuso orario c'è con ${m.n}?`,a:m.fuso.charAt(0).toUpperCase()+m.fuso.slice(1)+' rispetto all\'Italia.'});
+  out.push({q:`Quali documenti servono per andare a ${m.n}?`,a:`Per i cittadini italiani: ${m.doc}. Prima di partire verifica sempre le regole aggiornate su viaggiaresicuri.it.`});
+  return out;
+}
+function faqRender(k){
+  const m=META[k];if(!m)return;
+  const ops=links({meta:k,apt:'MXP',data:$('#data').value||iso(new Date()),notti:'7',adulti:'2'}).filter(l=>l.u).map(l=>l.op);
+  const f=faqDati(m);f.push({q:`Quali tour operator propongono vacanze a ${m.n}?`,a:`Su Confronta Vacanze trovi le proposte per ${m.n} di ${ops.join(', ').replace(/, ([^,]*)$/,' e $1')}.`});
+  $('#faqtit').textContent=`Domande frequenti su ${m.n}`;
+  $('#faqlist').innerHTML=f.map((x,i)=>`<details${i===0?' open':''}><summary>${x.q}</summary><p>${x.a}</p></details>`).join('');
+}
+function lastMinute(){
+  const oggi=new Date();oggi.setHours(12,0,0,0);const lim=new Date(oggi);lim.setDate(lim.getDate()+21);
+  const w0=wk(iso_(oggi)),w1=iso_(lim);const tutti=[];
+  for(const [k,ap] of Object.entries(CAL||{})){if(!META[k])continue;for(const [apt,ws] of Object.entries(ap||{})){if(!APT.some(a=>a.c===apt))continue;for(const [w,ops] of Object.entries(ws||{})){if(w<w0||w>w1)continue;for(const [op,o] of Object.entries(ops||{})){if(!o||!o.p)continue;const d=offData(o.d);if(d&&new Date(d+'T12:00:00')<oggi)continue;tutti.push({k,apt,op,o,d})}}}}
+  tutti.sort((a,b)=>a.o.p-b.o.p);const visti=new Set(),sel=[];
+  for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===6)break}
+  $('#lastminute').hidden=!sel.length;
+  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>da ${APN(t.apt)} · ${t.o.d}</small><span class="p">${eur(t.o.p)}</span><small>${t.o.h} · ${t.op}</small></button>`).join('');
+  window.__lm=sel;
+}
+$('#lmgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__lm||[])[+b.dataset.i];if(!t)return;$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();meteo();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 function render(){
   const q={meta:$('#meta').value,apt:$('#apt').value,data:$('#data').value,notti:$('#notti').value,adulti:$('#adulti').value};
   try{localStorage.setItem('cv',JSON.stringify(q))}catch(e){}
@@ -428,6 +482,7 @@ function render(){
   $('#facts').innerHTML=`<div class="fact"><b>A ${MESIL[mo]}</b>${LIV[m.s[mo]]}, massime intorno ai ${m.tm[mo]} °C</div>
     <div class="fact"><b>Volo dall'Italia</b>${m.volo}</div><div class="fact"><b>Fuso orario</b>${m.fuso}</div>
     <div class="fact"><b>Documenti</b>${m.doc}</div>`;
+  faqRender(q.meta);
 }
 const WX={sharm:['sharm','EGY'],hurghada:['hurghada','EGY'],marsa:['marsa-alam','EGY'],kenya:['watamu','KEN'],maldive:['male','MDV'],capoverde:['sal','CPV'],mauritius:['mauritius','MUS'],seychelles:['seychelles','SYC'],madagascar:['nosy-be','MDG'],zanzibar:['zanzibar','TZA'],marocco:['marrakech','MAR'],fuerteventura:['fuerteventura','ESP'],tenerife:['tenerife','ESP'],lanzarote:['lanzarote','ESP'],grancanaria:['gran-canaria','ESP'],tunisia:['djerba','TUN'],messico:['playa-del-carmen','MEX'],repdominicana:['la-romana','DOM']};
 const IC=c=>/thunder/.test(c)?'⛈️':/snow|sleet/.test(c)?'❄️':/showers/.test(c)?'🌦️':/rain/.test(c)?'🌧️':/fog/.test(c)?'🌫️':/partlycloudy/.test(c)?'⛅':/fair/.test(c)?'🌤️':/clearsky/.test(c)?'☀️':'☁️';
@@ -484,7 +539,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(j.CALM)CALM=j.CALM;
   if(j.RIL&&j.RIL.data)RIL=j.RIL;
   const T=j.TESTI||{};if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
-  lastWx='';render();meteo();
+  lastWx='';render();meteo();lastMinute();
 }).catch(()=>{});
 }
 </script>
