@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Confronta Vacanze: le proposte dei tour operator in un'unica ricerca</title>
-<meta name="description" content="Le proposte di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura, Valtur, Baobab e I Grandi Viaggi in un'unica pagina: Egitto, Kenya, Maldive, Canarie, Caraibi e altre mete. Scegli quella giusta per te.">
+<meta name="description" content="Scegli il tipo di vacanza, dal Mar Rosso alle isole tropicali, dai Caraibi al safari in Kenya, e trova in un'unica pagina le proposte di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura, Valtur, Baobab e I Grandi Viaggi.">
 <link rel="canonical" href="https://confrontavacanze.it/">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0a5c63">
@@ -110,6 +110,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:10px}
 .faq summary{cursor:pointer;font-weight:600}
 .faq p{margin:8px 0 0;color:var(--ink)}
+.tipo{margin-top:26px}.tipo h3{margin:0;font:700 21px Manrope,Inter,sans-serif}.tipo>p{margin:4px 0 0;color:var(--mute)}
 .dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:18px}
 .dest a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .dest a:hover{border-color:var(--lag)}
@@ -155,7 +156,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
       <div class="tools"><button type="button" class="tb" id="b_pref">☆ Salva ricerca</button><button type="button" class="tb" id="b_avv" hidden>🔔 Avvisami se scende</button></div></div>
     <div class="chips" id="pref"></div>
     <div class="avv" id="avvbox" hidden>
-      <label for="soglia">Avvisami quando il prezzo più basso per <b id="avv_dest"></b> scende sotto</label>
+      <label for="soglia">Avvisami quando il prezzo per <b id="avv_dest"></b> scende sotto</label>
       <input type="number" id="soglia" min="100" step="10" inputmode="numeric"> €
       <button type="button" class="ok" id="avv_ok">Attiva avviso</button>
       <p class="msg" id="avv_msg">Prezzo totale per 2 adulti, 7 notti. Ti mandiamo una notifica dopo l'aggiornamento settimanale dei prezzi.</p>
@@ -170,17 +171,17 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 <section class="band" id="lastminute" hidden>
   <div class="wrap">
     <h2>Last minute</h2>
-    <p class="mute">Le partenze più economiche delle prossime tre settimane da Milano e Roma, 2 adulti, 7 notti. Tocca una proposta per vedere il confronto completo.</p>
+    <p class="mute">Le partenze delle prossime tre settimane da Milano e Roma, 2 adulti, 7 notti. Tocca una proposta per vedere tutte le offerte dei tour operator.</p>
     <div class="lm" id="lmgrid"></div>
   </div>
 </section>
 
 <section class="band" id="destinazioni">
   <div class="wrap">
-    <h2>Le destinazioni</h2>
-    <p class="mute">Scegli una meta per vedere il confronto tra i tour operator, il periodo migliore e le informazioni utili.</p>
-    <div class="dest" id="dgrid"></div>
-    <p><a class="crociera" href="/crociere">Cerchi una crociera? Confronta MSC e Costa per zona e porto di partenza →</a></p>
+    <h2>Che vacanza cerchi?</h2>
+    <p class="mute">Scegli il tipo di vacanza e la meta: ti mostriamo le proposte dei tour operator, il periodo migliore e le informazioni utili.</p>
+    <div id="dgrid"></div>
+    <p><a class="crociera" href="/crociere">Cerchi una crociera? Le proposte MSC e Costa per zona e porto di partenza →</a></p>
   </div>
 </section>
 
@@ -220,7 +221,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 <footer class="band foot">
   <div class="wrap">
     <p id="t_foot">Confronta Vacanze è un servizio indipendente e non è affiliato ai tour operator citati. Prezzi, disponibilità e condizioni sono quelli pubblicati sui siti dei tour operator al momento della ricerca; la prenotazione avviene direttamente sul loro sito o presso le agenzie di viaggio.</p>
-    <p id="t_ordine"><strong>Come ordiniamo i risultati.</strong> Per ogni destinazione mostriamo, per ciascun tour operator, il prezzo trovato nella nostra rilevazione per la sua proposta. I tour operator sono ordinati dal prezzo più basso al più alto; quelli senza un prezzo rilevato compaiono per ultimi. Nessun tour operator paga per comparire sul sito o per essere messo in evidenza.</p>
+    <p id="t_ordine"><strong>Come ordiniamo i risultati.</strong> I tour operator compaiono in ordine alfabetico. Per ciascuno mostriamo il prezzo trovato nella nostra rilevazione per la sua proposta; quelli senza un prezzo rilevato compaiono per ultimi. Nessun tour operator paga per comparire sul sito o per essere messo in evidenza.</p>
     <p id="t_hotel2"><strong>Proposte diverse.</strong> Confronta Vacanze cerca le proposte dei tour operator. I prezzi cambiano da un tour operator all'altro perché si riferiscono a prodotti diversi per trattamento e qualità dell'albergo, e quindi non sono comparabili tra loro: confronta le proposte in base ai tuoi gusti, ai tuoi desideri e al tuo budget.</p>
     <p id="t_prezzi"><strong>Prezzi indicativi.</strong> I prezzi sono rilevati sui siti dei tour operator alla data indicata e possono cambiare in qualsiasi momento, anche per disponibilità, date e aeroporto di partenza diversi. Fa fede solo il prezzo pubblicato dal tour operator al momento della prenotazione. Confronta Vacanze non vende viaggi e non è responsabile di eventuali differenze.</p>
     <p id="dlist"></p>
@@ -452,7 +453,7 @@ function lastMinute(){
   const oggi=new Date();oggi.setHours(12,0,0,0);const lim=new Date(oggi);lim.setDate(lim.getDate()+21);
   const w0=wk(iso_(oggi)),w1=iso_(lim);const tutti=[];
   for(const [k,ap] of Object.entries(CAL||{})){if(!META[k])continue;for(const [apt,ws] of Object.entries(ap||{})){if(!APT.some(a=>a.c===apt))continue;for(const [w,ops] of Object.entries(ws||{})){if(w<w0||w>w1)continue;for(const [op,o] of Object.entries(ops||{})){if(!o||!o.p)continue;const d=offData(o.d);if(d&&new Date(d+'T12:00:00')<oggi)continue;tutti.push({k,apt,op,o,d})}}}}
-  tutti.sort((a,b)=>a.o.p-b.o.p);const visti=new Set(),sel=[];
+  tutti.sort((a,b)=>String(a.d||a.w).localeCompare(String(b.d||b.w))||a.k.localeCompare(b.k));const visti=new Set(),sel=[];
   for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===6)break}
   $('#lastminute').hidden=!sel.length;
   $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>da ${APN(t.apt)} · ${t.o.d}</small><span class="p">${eur(t.o.p)}</span><small>${t.o.h} · ${t.op}</small></button>`).join('');
@@ -468,10 +469,10 @@ function render(){
   $('#rsub').textContent=`${q.adulti} ${q.adulti==='1'?'adulto':'adulti'} · ${q.notti} notti · ogni pulsante apre le proposte del tour operator in una nuova scheda`;
   const PX={};links(q).forEach(l=>PX[l.op]=getP(q,l.op));
   window.__q=q;window.__min=Math.min(...Object.values(PX).filter(g=>g&&g.r&&g.r.p).map(g=>g.r.p));
-  const L=links(q).sort((x,y)=>((PX[x.op]||{r:{}}).r.p||9e9)-((PX[y.op]||{r:{}}).r.p||9e9));
+  const L=links(q).sort((x,y)=>(((PX[x.op]||{r:{}}).r.p)?0:1)-(((PX[y.op]||{r:{}}).r.p)?0:1)||x.op.localeCompare(y.op,'it'));
   $('#ris').innerHTML=L.map(l=>{const g=PX[l.op],r=g&&g.r;return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Miglior prezzo del mese":"Miglior prezzo trovato"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
+    ${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
@@ -508,7 +509,16 @@ $('#meta').addEventListener('change',meteo);
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
 const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function dgrid(){$('#dgrid').innerHTML=Object.entries(META).map(([k,m])=>{const ps=Object.values(PREZZI[k]||{}).map(o=>o&&o.p).filter(Boolean);const mn=ps.length?Math.min(...ps):null;return `<a href="/vacanze/${slug(m.n)}"><b>${m.n}</b><span>${mn?'da '+eur(mn)+' in 2, da Milano':'Vedi le proposte'}</span></a>`}).join('')}
+const TIPI=[['Mar Rosso','Mare e barriera corallina a poche ore di volo',['sharm','hurghada','marsa']],
+ ['Mare tutto l\'anno','Sole e clima mite anche d\'inverno, vicino all\'Italia',['tenerife','grancanaria','fuerteventura','lanzarote','capoverde']],
+ ['Isole tropicali','Spiagge bianche e mare cristallino nell\'Oceano Indiano',['maldive','mauritius','seychelles','zanzibar','madagascar']],
+ ['Caraibi e Messico','Mare caraibico, natura e siti maya',['repdominicana','messico']],
+ ['Safari e mare','Il safari nei parchi e poi le spiagge dell\'Oceano Indiano',['kenya']],
+ ['Mare e cultura','Spiagge, città storiche e mercati a due passi dall\'Italia',['marocco','tunisia']]];
+function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>Vedi le proposte</span></a>`;
+  let h=TIPI.map(([t,d,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>usate.add(k));return v.length?`<div class="tipo"><h3>${t}</h3><p>${d}</p><div class="dest">${v.map(card).join('')}</div></div>`:''}).join('');
+  const altre=Object.keys(META).filter(k=>!usate.has(k));if(altre.length)h+=`<div class="tipo"><h3>Altre mete</h3><div class="dest">${altre.map(card).join('')}</div></div>`;
+  $('#dgrid').innerHTML=h}
 function dlist(){dgrid();$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
 dlist();
 /* Preferiti (salvati nel browser) */
