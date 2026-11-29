@@ -99,6 +99,11 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cc .no{background:var(--s0);color:var(--ink)}.cc .si{background:var(--lag);color:#fff}
 .foot a{color:inherit}
 [hidden]{display:none!important}
+.dest{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:18px}
+.dest a{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.dest a:hover{border-color:var(--lag)}
+.dest b{display:block;font:700 17px Manrope,Inter,sans-serif}
+.dest span{display:block;color:var(--mute);font-size:14px;margin-top:4px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tb{border:1.5px solid var(--lag);background:transparent;color:var(--lag);border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
 .tb{color:light-dark(#0a5c63,#9fd6cf);border-color:light-dark(#0a5c63,#2f8f86)}
@@ -146,6 +151,14 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <div class="grid" id="ris"></div>
   </div>
 </main>
+
+<section class="band" id="destinazioni">
+  <div class="wrap">
+    <h2>Le destinazioni</h2>
+    <p class="mute">Scegli una meta per vedere il confronto tra i tour operator, il periodo migliore e le informazioni utili.</p>
+    <div class="dest" id="dgrid"></div>
+  </div>
+</section>
 
 <section class="band season">
   <div class="wrap">
@@ -425,7 +438,8 @@ $('#meta').addEventListener('change',meteo);
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
 const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-function dlist(){$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
+function dgrid(){$('#dgrid').innerHTML=Object.entries(META).map(([k,m])=>{const ps=Object.values(PREZZI[k]||{}).map(o=>o&&o.p).filter(Boolean);const mn=ps.length?Math.min(...ps):null;return `<a href="/vacanze/${slug(m.n)}"><b>${m.n}</b><span>${mn?'da '+eur(mn)+' in 2, da Milano':'Vedi le proposte'}</span></a>`}).join('')}
+function dlist(){dgrid();$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
 dlist();
 /* Preferiti (salvati nel browser) */
 const PK='cv_pref';
@@ -454,7 +468,7 @@ render();meteo();
 fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(!j)return;
   if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');if(META[cur])$('#meta').value=cur;dlist();prefMostra();}
-  if(j.PREZZI&&Object.keys(j.PREZZI).length)PREZZI=j.PREZZI;
+  if(j.PREZZI&&Object.keys(j.PREZZI).length){PREZZI=j.PREZZI;dgrid();}
   if(j.CAL)CAL=j.CAL;
   if(j.RIL&&j.RIL.data)RIL=j.RIL;
   const T=j.TESTI||{};if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
