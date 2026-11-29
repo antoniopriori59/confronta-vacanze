@@ -58,6 +58,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cta:hover{background:var(--cor2)}
 .lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
 .nop{font-size:14px;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line)}
+.copert{font-size:13px;opacity:.85;margin:10px 0 0}
 .altn{display:none;font-size:13px;color:var(--mute);margin-top:6px}
 .price.alt .altn{display:block}
 .ol{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--lag);text-decoration:underline}
@@ -149,6 +150,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
       <div><label for="adulti">Adulti</label><select id="adulti"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
       <button class="go" type="submit">Ricerca</button>
     </form>
+    <p class="copert" id="copert" hidden></p>
   </div>
 </header>
 
@@ -529,7 +531,12 @@ function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k]
   const altre=Object.keys(META).filter(k=>!usate.has(k));if(altre.length)h+=`<div class="tipo"><h3>Altre mete</h3><div class="dest">${altre.map(card).join('')}</div></div>`;
   $('#dgrid').innerHTML=h}
 function dlist(){dgrid();$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
-dlist();
+function copertura(){let mx='';const sv=v=>{if(v>mx)mx=v};
+  for(const ap of Object.values(CAL||{}))for(const [a,ws] of Object.entries(ap||{})){if(!APT.some(x=>x.c===a))continue;for(const [w,ops] of Object.entries(ws||{}))for(const o of Object.values(ops||{})){const d=o&&offData(o.d);sv(d?d.slice(0,7):w.slice(0,7))}}
+  for(const ap of Object.values(CALM||{}))for(const [a,ms] of Object.entries(ap||{})){if(!APT.some(x=>x.c===a))continue;Object.keys(ms||{}).forEach(sv)}
+  const el=$('#copert');if(!mx){el.hidden=true;return}
+  el.innerHTML=`Prezzi rilevati per le partenze fino a <b>${MESIL[+mx.slice(5,7)-1]} ${mx.slice(0,4)}</b>. Per i mesi successivi trovi le offerte direttamente sui siti dei tour operator.`;el.hidden=false}
+dlist();copertura();
 /* Preferiti (salvati nel browser) */
 const PK='cv_pref';
 function prefLeggi(){try{return JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){return[]}}
@@ -562,7 +569,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(j.CALM)CALM=j.CALM;
   if(j.RIL&&j.RIL.data)RIL=j.RIL;
   const T=j.TESTI||{};if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
-  lastWx='';render();meteo();lastMinute();
+  lastWx='';render();meteo();lastMinute();copertura();
 }).catch(()=>{});
 }
 </script>
