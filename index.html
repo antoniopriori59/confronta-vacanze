@@ -203,7 +203,7 @@ const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','D
 const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const LIV=['Sconsigliato','Discreto','Buono','Ideale'];
 const APT=[
- {c:'MXP',n:'Milano Malpensa',v:45},{c:'FCO',n:'Roma Fiumicino',v:48},{c:'NAP',n:'Napoli',v:93}];
+ {c:'MXP',n:'Milano Malpensa',v:45},{c:'FCO',n:'Roma Fiumicino',v:48}];
 const EG="passaporto, oppure carta d'identità valida per l'espatrio con 2 foto tessera; visto all'arrivo";
 const EGS=[2,2,3,3,2,1,1,1,2,3,3,2];
 let META={
@@ -334,6 +334,7 @@ let PREZZI={
 };
 // Calendario prezzi: CAL[meta][aeroporto][lunedì della settimana][operatore]={h,d,p}
 let CAL={};
+let CALM={};
 const eur=v=>{const [i,dc]=v.toFixed(2).split('.');return '€ '+i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(dc!=='00'?','+dc:'')};
 const $=q=>document.querySelector(q);
 const enc=encodeURIComponent;
@@ -387,6 +388,8 @@ function iso_(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDat
 function getP(q,op){
   const c=(((CAL[q.meta]||{})[q.apt]||{})[wk(q.data)]||{})[op];
   if(c)return {r:c,apt:q.apt,alt:q.adulti!=='2'};
+  const mm=(((CALM[q.meta]||{})[q.apt]||{})[q.data.slice(0,7)]||{})[op];
+  if(mm)return {r:mm,apt:q.apt,alt:q.adulti!=='2',mese:true};
   const r=(PREZZI[q.meta]||{})[op];if(!r)return null;
   const od=offData(r.d);
   return {r,apt:'MXP',alt:q.adulti!=='2'||q.apt!=='MXP'||!od||Math.abs(new Date(od)-new Date(q.data))>4*864e5};
@@ -406,7 +409,7 @@ function render(){
   const L=links(q).sort((x,y)=>((PX[x.op]||{r:{}}).r.p||9e9)-((PX[y.op]||{r:{}}).r.p||9e9));
   $('#ris').innerHTML=L.map(l=>{const g=PX[l.op],r=g&&g.r;return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">Miglior prezzo trovato · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
+    ${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Miglior prezzo del mese":"Miglior prezzo trovato"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
@@ -474,6 +477,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(j.META&&Object.keys(j.META).length){META=j.META;const cur=$('#meta').value;$('#meta').innerHTML=Object.entries(META).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');if(META[cur])$('#meta').value=cur;dlist();prefMostra();}
   if(j.PREZZI&&Object.keys(j.PREZZI).length){PREZZI=j.PREZZI;dgrid();}
   if(j.CAL)CAL=j.CAL;
+  if(j.CALM)CALM=j.CALM;
   if(j.RIL&&j.RIL.data)RIL=j.RIL;
   const T=j.TESTI||{};if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
   lastWx='';render();meteo();
