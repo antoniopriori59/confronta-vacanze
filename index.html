@@ -58,7 +58,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cta:hover{background:var(--cor2)}
 .lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
 .nop{font-size:14px;color:var(--mute);padding:12px 16px;border-bottom:1px solid var(--line)}
-.copert{font-size:13px;opacity:.85;margin:10px 0 0}
+.copert{font-size:17px;margin:14px 0 0;padding:10px 14px;background:rgba(255,255,255,.12);border-radius:12px;display:inline-block}
 .altn{display:none;font-size:13px;color:var(--mute);margin-top:6px}
 .price.alt .altn{display:block}
 .ol{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--lag);text-decoration:underline}
@@ -394,9 +394,10 @@ $('#tipo').addEventListener('change',()=>{fillMeta();render();meteo()});
 $('#apt').innerHTML=APT.map(a=>`<option value="${a.c}">${a.n}</option>`).join('');
 $('#notti').innerHTML=[3,4,5,6,7,8,9,10,11,12,13,14].map(n=>`<option${n===7?' selected':''}>${n}</option>`).join('');
 const d0=new Date();d0.setDate(d0.getDate()+30);d0.setDate(d0.getDate()+((7-d0.getDay())%7));
-$('#data').value=iso(d0);$('#data').min=iso(new Date());
+const DMAX=new Date();DMAX.setMonth(DMAX.getMonth()+3);
+$('#data').value=iso(d0);$('#data').min=iso(new Date());$('#data').max=iso(DMAX);
 
-try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){if(v.tipo!==undefined&&TIPI.some(x=>x[0]===v.tipo)){$('#tipo').value=v.tipo;fillMeta()}['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){if(v.tipo!==undefined&&TIPI.some(x=>x[0]===v.tipo)){$('#tipo').value=v.tipo;fillMeta()}['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data<=iso(DMAX)&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
 if(window.CV_DEST)$('#backhome').hidden=false;
 if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
@@ -438,8 +439,6 @@ function iso_(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDat
 function getP(q,op){
   const c=(((CAL[q.meta]||{})[q.apt]||{})[wk(q.data)]||{})[op];
   if(c)return {r:c,apt:q.apt,alt:q.adulti!=='2'};
-  const mm=(((CALM[q.meta]||{})[q.apt]||{})[q.data.slice(0,7)]||{})[op];
-  if(mm)return {r:mm,apt:q.apt,alt:q.adulti!=='2',mese:true};
   const r=(PREZZI[q.meta]||{})[op];if(!r)return null;
   const od=offData(r.d);
   if(!od||Math.abs(new Date(od)-new Date(q.data))>14*864e5)return null;
@@ -478,6 +477,7 @@ function lastMinute(){
 }
 $('#lmgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__lm||[])[+b.dataset.i];if(!t)return;$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();meteo();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 function render(){
+  if($('#data').value>iso(DMAX))$('#data').value=iso(DMAX);
   const q={meta:$('#meta').value,apt:$('#apt').value,data:$('#data').value,notti:$('#notti').value,adulti:$('#adulti').value};
   try{localStorage.setItem('cv',JSON.stringify(Object.assign({tipo:$('#tipo').value},q)))}catch(e){}
   const m=META[q.meta],a=APT.find(x=>x.c===q.apt);
@@ -531,11 +531,7 @@ function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k]
   const altre=Object.keys(META).filter(k=>!usate.has(k));if(altre.length)h+=`<div class="tipo"><h3>Altre mete</h3><div class="dest">${altre.map(card).join('')}</div></div>`;
   $('#dgrid').innerHTML=h}
 function dlist(){dgrid();$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
-function copertura(){let mx='';const sv=v=>{if(v>mx)mx=v};
-  for(const ap of Object.values(CAL||{}))for(const [a,ws] of Object.entries(ap||{})){if(!APT.some(x=>x.c===a))continue;for(const [w,ops] of Object.entries(ws||{}))for(const o of Object.values(ops||{})){const d=o&&offData(o.d);sv(d?d.slice(0,7):w.slice(0,7))}}
-  for(const ap of Object.values(CALM||{}))for(const [a,ms] of Object.entries(ap||{})){if(!APT.some(x=>x.c===a))continue;Object.keys(ms||{}).forEach(sv)}
-  const el=$('#copert');if(!mx){el.hidden=true;return}
-  el.innerHTML=`Prezzi rilevati per le partenze fino a <b>${MESIL[+mx.slice(5,7)-1]} ${mx.slice(0,4)}</b>. Per i mesi successivi trovi le offerte direttamente sui siti dei tour operator.`;el.hidden=false}
+function copertura(){const el=$('#copert');el.innerHTML=`<b>I prezzi si riferiscono alle partenze dei prossimi 3 mesi</b>, fino al ${DMAX.getDate()===1?'1°':DMAX.getDate()} ${MESIL[DMAX.getMonth()]} ${DMAX.getFullYear()}.`;el.hidden=false}
 dlist();copertura();
 /* Preferiti (salvati nel browser) */
 const PK='cv_pref';
