@@ -1,4 +1,5 @@
 import {ensure,json,CHIAVI} from '../../_db.js';
+import {controlla,tabella} from '../../_avvisi.js';
 const enc=new TextEncoder();
 async function token(pw){
   const key=await crypto.subtle.importKey('raw',enc.encode(pw),{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -9,7 +10,7 @@ function cookie(req,name){const c=req.headers.get('cookie')||'';const m=c.match(
 function uguali(a,b){if(!a||!b||a.length!==b.length)return false;let x=0;for(let i=0;i<a.length;i++)x|=a.charCodeAt(i)^b.charCodeAt(i);return x===0}
 const ora=()=>new Date().toISOString();
 
-export async function onRequest({request,env,params}){
+export async function onRequest({request,env,params,waitUntil}){
   const path=(params.path||[]).join('/');
   if(!env.DB) return json({errore:'Database non collegato'},503);
   if(!env.ADMIN_PASSWORD) return json({errore:'Password amministratore non impostata'},503);
@@ -41,7 +42,17 @@ export async function onRequest({request,env,params}){
     else if(fatte.length) st.push(env.DB.prepare("INSERT INTO registro(ts,attivita,esito,nota) VALUES(?,?,?,?)").bind(ora(),'Modifica dal pannello','ok','Aggiornati: '+fatte.join(', ')));
     if(!st.length) return json({errore:'Niente da salvare'},400);
     await env.DB.batch(st);
+    if(fatte.includes('PREZZI')||fatte.includes('CAL')) waitUntil(controlla(env).then(r=>env.DB.prepare("INSERT INTO registro(ts,attivita,esito,nota) VALUES(?,?,?,?)").bind(ora(),'Avvisi di prezzo','ok',`controllati ${r.controllati}, notifiche inviate ${r.inviati}${r.apns?'':' (notifiche Apple non ancora configurate)'}`).run()).catch(()=>{}));
     return json({ok:true,aggiornati:fatte});
+  }
+  if(path==='avvisi' && request.method==='GET'){
+    await tabella(env.DB);
+    const r=(await env.DB.prepare("SELECT meta,apt,COUNT(*) AS n FROM avvisi GROUP BY meta,apt ORDER BY n DESC").all()).results;
+    const t=(await env.DB.prepare("SELECT COUNT(DISTINCT token) AS c FROM avvisi").first()).c;
+    return json({utenti:t,per_meta:r});
+  }
+  if(path==='avvisi-controlla' && request.method==='POST'){
+    return json(await controlla(env));
   }
   return json({errore:'Non trovato'},404);
 }
