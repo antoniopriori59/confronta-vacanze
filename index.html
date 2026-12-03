@@ -35,10 +35,11 @@ h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.05;margin:0;text-wra
 .hmap{margin:44px 0 0}
 .hdet{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .hdet svg{display:block;width:100%;height:auto}
-.hdet .t{fill:#f4ecdc;stroke:#fff;stroke-width:1.2;stroke-linejoin:round}
-.hdet .st{font:600 12px Inter,sans-serif;letter-spacing:.18em;fill:#9a8866}
+.hdet .m{fill:#d3e0da;stroke:#fff;stroke-width:.8;stroke-linejoin:round}
+.hdet .t{fill:#f6ecd6;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.hdet .st{font:600 12px Inter,sans-serif;letter-spacing:.18em;fill:#5d6e69;paint-order:stroke;stroke:rgba(255,255,255,.7);stroke-width:3px}
 .hdet .pl{font:700 15px Inter,sans-serif;fill:#0b4a52;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:4px;stroke-linejoin:round}
-.hdet circle{fill:#0b4a52;stroke:#fff;stroke-width:1.5}.hdet .at{fill:#a8ecef;stroke:#fff;stroke-width:2}
+.hdet circle{fill:#0b4a52;stroke:#fff;stroke-width:1.5}.hdet .at{fill:#f6ecd6;stroke:#fff;stroke-width:2}
 @media (max-width:600px){.hdet .pl{font-size:24px;stroke-width:6px}.hdet .st{font-size:17px}.hdet circle{r:6}}
 .hmap svg{display:block;width:100%;height:auto;overflow:hidden}
 .hmap .land{fill:rgba(255,255,255,.18);stroke:rgba(255,255,255,.18);stroke-width:.4}
@@ -496,7 +497,7 @@ try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){if(v.tipo!==und
 if(window.CV_DEST&&META[window.CV_DEST])$('#meta').value=window.CV_DEST;
 if(window.CV_DEST)$('#backhome').hidden=false;
 if(window.CV_DEST)fetch('/mappe-dettaglio.json').then(r=>r.json()).then(j=>{const k=window.CV_DEST,v=j[k];if(!v)return;const {W,H}=j._,el=$('#hmap'),n=(META[k]||{}).n||'';
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa di ${n} con le principali località"><defs><radialGradient id="hdg" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#7fd6e0"/><stop offset=".6" stop-color="#3fb0c4"/><stop offset="1" stop-color="#1f7f98"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#hdg)"/><path class="t" d="${v.d}"/>${(v.a||[]).map(([x,y,rx,ry])=>`<ellipse class="at" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('')}${v.l.map(([t,x,y])=>`<text class="st" x="${x}" y="${y}" text-anchor="middle">${t.toUpperCase()}</text>`).join('')}${v.p.map(([t,x,y,l])=>`<circle cx="${x}" cy="${y}" r="4"/><text class="pl" x="${l==='l'?x-8:x+8}" y="${y+5}" text-anchor="${l==='l'?'end':'start'}">${t}</text>`).join('')}</svg>`;
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mappa di ${n} con le principali località"><defs><radialGradient id="hdg" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#7fd6e0"/><stop offset=".6" stop-color="#3fb0c4"/><stop offset="1" stop-color="#1f7f98"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#hdg)"/><path class="m" d="${v.d}"/><path class="t" d="${v.h||''}"/>${(v.z||[]).map(([x,y,rx,ry],i)=>`<clipPath id="hz${i}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/></clipPath><path class="t" d="${v.d}" clip-path="url(#hz${i})"/>`).join('')}${(v.a||[]).map(([x,y,rx,ry])=>`<ellipse class="at" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('')}${v.l.map(([t,x,y])=>`<text class="st" x="${x}" y="${y}" text-anchor="middle">${t.toUpperCase()}</text>`).join('')}${v.p.map(([t,x,y,l])=>`<circle cx="${x}" cy="${y}" r="4"/><text class="pl" x="${l==='l'?x-8:x+8}" y="${y+5}" text-anchor="${l==='l'?'end':'start'}">${t}</text>`).join('')}</svg>`;
   el.classList.add('hdet');el.hidden=false}).catch(()=>{});
 if(!APT.some(x=>x.c===$('#apt').value))$('#apt').value='MXP';
 
