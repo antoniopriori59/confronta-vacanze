@@ -31,7 +31,7 @@ h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.05;margin:0;text-wra
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .hero{background:var(--lag);color:#fff}
-.htop{display:grid;grid-template-columns:1fr minmax(0,440px);gap:28px;align-items:center}
+.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:center}
 .hmap{margin:0}
 .hmap svg{display:block;width:100%;height:auto;overflow:hidden}
 .hmap .land{fill:rgba(255,255,255,.18);stroke:rgba(255,255,255,.18);stroke-width:.4}
@@ -91,7 +91,9 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 .cmappa{margin:0 0 18px;border-radius:18px;overflow:hidden;box-shadow:0 6px 24px rgba(10,60,70,.12)}
 .cmappa svg,.mini svg{display:block;width:100%}
-.cmappa svg{height:clamp(220px,30vw,340px)}
+.cmappa svg{height:auto}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}.chead h2{margin-top:0}.chead .cmappa{margin:6px 0 0}
+@media (max-width:860px){.chead{grid-template-columns:1fr}.chead .cmappa{order:-1}}
 .cmappa .t,.mini .t{fill:light-dark(#f4ecdc,#2c4a4f);stroke:light-dark(#ffffff,#5d7f84);stroke-width:1.2;stroke-linejoin:round}
 .cmappa text{font:800 20px Manrope,Inter,sans-serif;fill:light-dark(#0b4a52,#f1f7f6);paint-order:stroke;stroke:light-dark(rgba(255,255,255,.9),rgba(12,40,46,.9));stroke-width:5px;stroke-linejoin:round}
 .cmappa text.st{font:600 12px Inter,sans-serif;letter-spacing:.18em;fill:light-dark(#9a8866,#b9c7c8);stroke:none}
@@ -267,18 +269,19 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 
 <section class="band" id="conosci" hidden>
   <div class="wrap">
-    <figure class="cmappa" id="cmappa"></figure>
+    <div class="chead"><div>
     <h2 id="ctit">Conoscere la meta</h2>
+    <h3 class="csub">🎒 Cosa mettere in valigia</h3>
+    <ul class="valigia" id="cvali"></ul>
+    </div><figure class="cmappa" id="cmappa"></figure></div>
+    <h3 class="csub">🧳 Informazioni pratiche</h3>
+    <div class="facts" id="cinfo"></div>
     <h3 class="csub">🌊 Temperatura del mare</h3>
     <div class="strip mare" id="cmare"></div>
     <p class="mute cnote" id="cmaref"></p>
     <h3 class="csub">🌅 Alba e tramonto</h3>
     <div class="strip luce" id="cluce"></div>
     <p class="mute cnote">Orari indicativi a metà mese, ora locale, con le ore di luce del giorno.</p>
-    <h3 class="csub">🧳 Informazioni pratiche</h3>
-    <div class="facts" id="cinfo"></div>
-    <h3 class="csub">🎒 Cosa mettere in valigia</h3>
-    <ul class="valigia" id="cvali"></ul>
   </div>
 </section>
 
