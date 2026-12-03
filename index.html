@@ -590,7 +590,7 @@ function render(){
   conosci(q.meta);
 }
 let MAPPE=null;
-async function mappaMeta(k,n){const el=$('#cmappa');el.innerHTML='';try{if(!MAPPE)MAPPE=await fetch('/mappe-mete.json').then(r=>r.json())}catch(e){return}const v=MAPPE[k];if(!v||$('#meta').value!==k)return;const {W,H}=MAPPE._;const lx=v.x+12,anc=v.x>W*0.7?'end':'start',tx=anc==='end'?v.x-12:lx;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dove si trova ${n}"><path class="t" d="${v.d}"/><circle cx="${v.x}" cy="${v.y}" r="8"/><text x="${tx}" y="${v.y-12}" text-anchor="${anc}">${n}</text></svg>`}
+async function mappaMeta(k,n){const el=$('#cmappa');el.innerHTML='';try{if(!MAPPE)MAPPE=await fetch('/mappe-mete.json').then(r=>r.json())}catch(e){return}const v=MAPPE[k];if(!v||$('#meta').value!==k)return;const {W,H}=MAPPE._;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dove si trova ${n}"><path class="t" d="${v.d}"/><text x="${Math.min(Math.max(v.x,70),W-70)}" y="${v.y-18}" text-anchor="middle">${n}</text></svg>`}
 function conosci(k){const x=EXTRA[k],s=document.getElementById('conosci');if(!x){s.hidden=true;return}s.hidden=false;const m=META[k];
   $('#ctit').textContent=`Conoscere ${m.n}`;
   $('#cfoto').innerHTML=x.foto?`<img src="${x.foto.u}" alt="Il mare ${pa(m.n)}" loading="lazy"><figcaption>Foto: <a href="${x.foto.link}" target="_blank" rel="noopener">${x.foto.autore}</a> su Unsplash</figcaption>`:'';
