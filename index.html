@@ -89,8 +89,15 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cur{outline:2.5px solid var(--cor);outline-offset:1px}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px}
-.cfoto{margin:0 0 18px;border-radius:16px;overflow:hidden;position:relative}
-.cfoto img{display:block;width:100%;height:clamp(180px,32vw,360px);object-fit:cover}
+.cmedia{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin:0 0 18px}
+.cfoto{margin:0;border-radius:16px;overflow:hidden;position:relative}
+.cfoto img{display:block;width:100%;height:clamp(200px,28vw,320px);object-fit:cover}
+.cmappa{margin:0;border-radius:16px;overflow:hidden;background:light-dark(#d9eef7,#16384a);position:relative}
+.cmappa svg{display:block;width:100%;height:clamp(200px,28vw,320px)}
+.cmappa .t{fill:light-dark(#f3efe6,#2a4a50);stroke:light-dark(#9bb,#4a6a70);stroke-width:.6}
+.cmappa circle{fill:var(--cor);stroke:#fff;stroke-width:2}
+.cmappa text{font:700 14px Manrope,Inter,sans-serif;fill:light-dark(#0f262b,#e6f0ef);paint-order:stroke;stroke:light-dark(#fff,#16384a);stroke-width:4px}
+@media (max-width:700px){.cmedia{grid-template-columns:1fr}}
 .cfoto figcaption{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px}
 .cfoto figcaption a{color:#fff}
 .csub{font-size:17px;margin:22px 0 0}
@@ -259,7 +266,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 
 <section class="band" id="conosci" hidden>
   <div class="wrap">
-    <figure class="cfoto" id="cfoto"></figure>
+    <div class="cmedia"><figure class="cfoto" id="cfoto"></figure><figure class="cmappa" id="cmappa"></figure></div>
     <h2 id="ctit">Conoscere la meta</h2>
     <h3 class="csub">🌊 Temperatura del mare</h3>
     <div class="strip mare" id="cmare"></div>
@@ -582,9 +589,12 @@ function render(){
   faqRender(q.meta);
   conosci(q.meta);
 }
+let MAPPE=null;
+async function mappaMeta(k,n){const el=$('#cmappa');el.innerHTML='';try{if(!MAPPE)MAPPE=await fetch('/mappe-mete.json').then(r=>r.json())}catch(e){return}const v=MAPPE[k];if(!v||$('#meta').value!==k)return;const {W,H}=MAPPE._;const lx=v.x+12,anc=v.x>W*0.7?'end':'start',tx=anc==='end'?v.x-12:lx;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dove si trova ${n}"><path class="t" d="${v.d}"/><circle cx="${v.x}" cy="${v.y}" r="8"/><text x="${tx}" y="${v.y-12}" text-anchor="${anc}">${n}</text></svg>`}
 function conosci(k){const x=EXTRA[k],s=document.getElementById('conosci');if(!x){s.hidden=true;return}s.hidden=false;const m=META[k];
   $('#ctit').textContent=`Conoscere ${m.n}`;
   $('#cfoto').innerHTML=x.foto?`<img src="${x.foto.u}" alt="Il mare ${pa(m.n)}" loading="lazy"><figcaption>Foto: <a href="${x.foto.link}" target="_blank" rel="noopener">${x.foto.autore}</a> su Unsplash</figcaption>`:'';
+  mappaMeta(k,m.n);
   $('#cmare').innerHTML=x.mare.map((t,i)=>`<div title="${MESIL[i]}">${MESI[i]}<small>${String(t).replace('.',',')}°</small></div>`).join('');
   $('#cmaref').textContent='Temperatura media del mare. Fonte: '+x.mareFonte+'.';
   $('#cluce').innerHTML=x.luce.map((l,i)=>`<div>${MESI[i]}<small>☀ ${l[0]}</small><small>☾ ${l[1]}</small><small class="h">${String(l[2]).replace('.',',')} h</small></div>`).join('');
