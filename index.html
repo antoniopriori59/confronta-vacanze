@@ -96,6 +96,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cmappa svg{display:block;width:100%;height:clamp(200px,28vw,320px)}
 .cmappa .t{fill:light-dark(#f3efe6,#2a4a50);stroke:light-dark(#9bb,#4a6a70);stroke-width:.6}
 .cmappa circle{fill:var(--cor);stroke:#fff;stroke-width:2}
+.cmappa text.st{font:600 10px Inter,sans-serif;letter-spacing:.12em;fill:light-dark(#7a8a8c,#9db1b2);stroke:none}
 .cmappa text{font:700 14px Manrope,Inter,sans-serif;fill:light-dark(#0f262b,#e6f0ef);paint-order:stroke;stroke:light-dark(#fff,#16384a);stroke-width:4px}
 @media (max-width:700px){.cmedia{grid-template-columns:1fr}}
 .cfoto figcaption{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px}
@@ -590,7 +591,7 @@ function render(){
   conosci(q.meta);
 }
 let MAPPE=null;
-async function mappaMeta(k,n){const el=$('#cmappa');el.innerHTML='';try{if(!MAPPE)MAPPE=await fetch('/mappe-mete.json').then(r=>r.json())}catch(e){return}const v=MAPPE[k];if(!v||$('#meta').value!==k)return;const {W,H}=MAPPE._;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dove si trova ${n}"><path class="t" d="${v.d}"/><text x="${Math.min(Math.max(v.x,70),W-70)}" y="${v.y-18}" text-anchor="middle">${n}</text></svg>`}
+async function mappaMeta(k,n){const el=$('#cmappa');el.innerHTML='';try{if(!MAPPE)MAPPE=await fetch('/mappe-mete.json').then(r=>r.json())}catch(e){return}const v=MAPPE[k];if(!v||$('#meta').value!==k)return;const {W,H}=MAPPE._;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dove si trova ${n}"><path class="t" d="${v.d}"/>${(v.l||[]).filter(([t,lx,ly])=>t!==n&&Math.hypot(lx-v.x,ly-(v.y-18))>55).map(([t,lx,ly])=>`<text class="st" x="${lx}" y="${ly}" text-anchor="middle">${t.toUpperCase()}</text>`).join('')}<text x="${Math.min(Math.max(v.x,70),W-70)}" y="${v.y-18}" text-anchor="middle">${n}</text></svg>`}
 function conosci(k){const x=EXTRA[k],s=document.getElementById('conosci');if(!x){s.hidden=true;return}s.hidden=false;const m=META[k];
   $('#ctit').textContent=`Conoscere ${m.n}`;
   $('#cfoto').innerHTML=x.foto?`<img src="${x.foto.u}" alt="Il mare ${pa(m.n)}" loading="lazy"><figcaption>Foto: <a href="${x.foto.link}" target="_blank" rel="noopener">${x.foto.autore}</a> su Unsplash</figcaption>`:'';
