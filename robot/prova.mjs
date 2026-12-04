@@ -29,7 +29,9 @@ for (const [nome, u] of Object.entries({
   alpitour: 'https://www.alpitour.it/',
   eden: 'https://www.edenviaggi.it/',
   futura: 'https://www.futuravacanze.it/',
-  valtur: 'https://booking.valtur.com/'
+  valtur: 'https://booking.valtur.com/',
+  msc: 'https://www.msccrociere.it/search?area=MED',
+  costa: 'https://www.costacrociere.it/destinazioni/mediterraneo-occidentale.html'
 })) {
   try { const r = await page.goto(u, { waitUntil: 'domcontentloaded', timeout: 45000 }); await page.waitForTimeout(4000);
     out.siti[nome] = { stato: r && r.status(), titolo: await page.title() };
