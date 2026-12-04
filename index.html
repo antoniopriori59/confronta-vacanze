@@ -113,6 +113,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .cfoto figcaption a{color:#fff}
 .csub{font-size:17px;margin:22px 0 0}
 .cnote{font-size:12px;margin-top:6px}
+.strip.aria div{background:light-dark(#e8f1f1,#1c3133);color:light-dark(#0a3f43,#cfe9ea)}
 .strip.mare div{background:light-dark(#d9eef7,#16384a);color:light-dark(#0b4a66,#bfe6f7)}
 .strip.luce div{background:light-dark(#fff3dc,#3a2f17);color:light-dark(#6b4a00,#f3dca6);padding:6px 0}
 .strip.luce small{font-size:10px}
@@ -128,7 +129,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .farn{width:100%;height:960px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-top:14px}
 @media(max-width:600px){.wx{grid-template-columns:repeat(4,minmax(0,1fr))}.farn{height:1300px}}
 .foot p{margin:0 0 8px;max-width:90ch}
-@media(max-width:600px){.strip div{padding:6px 0;font-size:11px}.strip small{display:none}}
+@media(max-width:600px){.strip div{padding:6px 0;font-size:11px}.strip small{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){.pass{transition:transform .2s}.pass:hover{transform:translateY(-2px)}}
 
 .cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px 18px;display:none;gap:14px;align-items:center;flex-wrap:wrap}
@@ -262,7 +263,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 <section class="band" id="destinazioni">
   <div class="wrap">
     <h2>Che vacanza cerchi?</h2>
-    <p class="mute">Scegli il tipo di vacanza e la meta: ti mostriamo le proposte di sei tour operator, il periodo migliore e le informazioni utili.</p>
+    <p class="mute">Scegli il tipo di vacanza e la meta: ti mostriamo le proposte di sei tour operator, il clima mese per mese e le informazioni utili.</p>
     <div id="dgrid"></div>
     <div id="caldo"></div>
   </div>
@@ -271,8 +272,8 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 <section class="band season">
   <div class="wrap">
     <h2 id="stit">Quando andare</h2>
-    <div class="strip" id="strip"></div>
-    <div class="legend"><span><i class="l3"></i>Ideale</span><span><i class="l2"></i>Buono</span><span><i class="l1"></i>Discreto</span><span><i class="l0"></i>Sconsigliato</span></div>
+    <div class="strip aria" id="strip"></div>
+    <p class="legend">Temperature massime medie dell'aria, mese per mese.</p>
     <div class="facts" id="facts"></div>
   </div>
 </section>
@@ -333,7 +334,6 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 {
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
-const LIV=['Sconsigliato','Discreto','Buono','Ideale'];
 const APT=[
  {c:'MXP',n:'Milano Malpensa',v:45},{c:'FCO',n:'Roma Fiumicino',v:48}];
 const EG="passaporto, oppure carta d'identità valida per l'espatrio con 2 foto tessera; visto all'arrivo";
@@ -548,10 +548,8 @@ function fmt(d){return d.getDate()+' '+MESI[d.getMonth()].toLowerCase()}
 
 const pa=n=>(/^(Kenya|Tunisia|Messico|Repubblica Dominicana|Madagascar|Marocco|Egitto|Grecia|Spagna|Turchia|Oman|Giordania|Thailandia)$/.test(n)?'in ':/^(Maldive|Seychelles|Canarie|Baleari)$/.test(n)?'alle ':'a ')+n;
 function faqDati(m){
-  const id=m.s.map((v,i)=>v===3?MESIL[i]:null).filter(Boolean),bu=m.s.map((v,i)=>v===2?MESIL[i]:null).filter(Boolean);
   const mx=Math.max(...m.tm),mn=Math.min(...m.tm);
   const out=[];
-  out.push({q:`Qual è il periodo migliore per andare ${pa(m.n)}?`,a:id.length?`I mesi ideali sono ${id.join(', ')}.${bu.length?' Buoni anche '+bu.join(', ')+'.':''}`:`Il periodo più favorevole è ${bu.join(', ')}.`});
   out.push({q:`Che temperature ci sono ${pa(m.n)}?`,a:`Le temperature massime medie vanno da circa ${mn} °C a ${mx} °C: il mese più fresco è ${MESIL[m.tm.indexOf(mn)]}, il più caldo ${MESIL[m.tm.indexOf(mx)]}.`});
   out.push({q:`Quanto dura il volo dall'Italia per ${m.n}?`,a:m.volo.charAt(0).toUpperCase()+m.volo.slice(1)+'.'});
   out.push({q:`Che differenza di fuso orario c'è con ${m.n}?`,a:m.fuso.charAt(0).toUpperCase()+m.fuso.slice(1)+' rispetto all\'Italia.'});
@@ -600,8 +598,8 @@ function render(){
   $('#ril').textContent=`Prezzi a partire da, rilevati sui siti dei tour operator il ${RIL.data} (${RIL.cond}). Per la tua ricerca il prezzo aggiornato è quello che trovi cliccando sul pulsante.`;
   const mo=new Date(q.data+'T12:00:00').getMonth();
   $('#stit').textContent=`Quando andare ${pa(m.n)}`;
-  $('#strip').innerHTML=m.s.map((v,i)=>`<div class="l${v}${i===mo?' cur':''}" title="${MESIL[i]}: ${LIV[v]}">${MESI[i]}<small>${m.tm[i]}°</small></div>`).join('');
-  $('#facts').innerHTML=`<div class="fact"><b>A ${MESIL[mo]}</b>${LIV[m.s[mo]]}, massime intorno ai ${m.tm[mo]} °C</div>
+  $('#strip').innerHTML=m.tm.map((t,i)=>`<div class="${i===mo?'cur':''}" title="${MESIL[i]}: massime intorno ai ${t} °C">${MESI[i]}<small>${t}°</small></div>`).join('');
+  $('#facts').innerHTML=`<div class="fact"><b>A ${MESIL[mo]}</b>Massime intorno ai ${m.tm[mo]} °C</div>
     <div class="fact"><b>Volo dall'Italia</b>${m.volo}</div><div class="fact"><b>Fuso orario</b>${m.fuso}</div>
     <div class="fact"><b>Documenti</b>${m.doc}</div>`;
   faqRender(q.meta);

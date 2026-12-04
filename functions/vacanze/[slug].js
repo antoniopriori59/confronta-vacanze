@@ -8,9 +8,9 @@ export async function onRequestGet({request,env,params}){
   if(!hit) return Response.redirect(new URL('/',request.url).toString(),302);
   const [key,m]=hit;
   const url='https://confrontavacanze.it/vacanze/'+params.slug;
-  const titolo=`Vacanze ${m.n}: le proposte di sei tour operator a confronto | Confronta Vacanze`;
-  const desc=`Vacanze ${pa(m.n)}: le proposte di sei tour operator in un'unica ricerca, con il periodo migliore per partire, il meteo e i documenti.`;
-  const intro=`Le proposte per ${m.n} di sei tour operator: scegli aeroporto, data e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Sotto trovi il periodo migliore per partire, il meteo e le informazioni utili.`;
+  const titolo=`Vacanze ${m.n}: le proposte di sei tour operator | Confronta Vacanze`;
+  const desc=`Vacanze ${pa(m.n)}: le proposte di sei tour operator in un'unica ricerca, con il clima mese per mese, il meteo e i documenti.`;
+  const intro=`Le proposte per ${m.n} di sei tour operator: scegli aeroporto, data e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Sotto trovi il clima mese per mese, il meteo e le informazioni utili.`;
   const base=await env.ASSETS.fetch(new URL('/',request.url));
   const out=new HTMLRewriter()
     .on('title',new Testo(titolo))
