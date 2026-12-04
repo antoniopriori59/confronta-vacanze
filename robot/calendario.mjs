@@ -76,6 +76,7 @@ if (OP === 'veratour') {
       }
     }
     out.log.push(`${k} ${apt} ${ym}: ${arts.length} strutture, ${n} date`);
+    if (process.env.DEBUG && !n) out.log.push('   DEBUG ' + (arts[0] ? arts[0].v.slice(0, 500) + ' || ' + arts[0].t.slice(0, 300) : (await page.innerText('body')).slice(0, 400).replace(/\s+/g, ' ')));
   });
 }
 
@@ -93,6 +94,7 @@ if (OP === 'futura') {
       metti(k, apt, giorno(`${d[3]}-${d[2]}-${d[1]}`), giorno(`${d[6]}-${d[5]}-${d[4]}`), h, p); n++;
     }
     out.log.push(`${k} ${apt} ${w}: ${n} offerte`);
+    if (process.env.DEBUG && !n) out.log.push('   DEBUG ' + L.slice(0, 60).join(' | ').slice(0, 900));
   });
 }
 
@@ -113,6 +115,7 @@ if (OP === 'valtur') {
       const d1 = giorno(`${d[3]}-${d[2]}-${d[1]}`); metti(k, apt, d1, piu(d1, +d[4]), h.replace(/\s+\d\*$/, '').trim(), p); n++;
     }
     out.log.push(`${k} ${apt} ${w}: ${n} offerte${scartate ? ', ' + scartate + ' di altre località' : ''}`);
+    if (process.env.DEBUG && !n) out.log.push('   DEBUG ' + L.slice(0, 60).join(' | ').slice(0, 900));
   });
 }
 
