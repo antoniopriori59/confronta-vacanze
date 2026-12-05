@@ -32,9 +32,10 @@ workflows:
           cd app-ios/ios/App && agvtool new-marketing-version 1.0 && agvtool new-version -all $BUILD_NUMBER
       - name: Compila
         script: |
-          xcode-project build-ipa --workspace app-ios/ios/App/App.xcworkspace --scheme App
+          xcode-project build-ipa --workspace app-ios/ios/App/App.xcworkspace --scheme App || { grep -hE "error:|warning: .*signing|requires a provisioning|does not support provisioning" /tmp/xcodebuild_logs/*.log | head -60; exit 1; }
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         auth: integration
