@@ -35,4 +35,18 @@ d['ITSAppUsesNonExemptEncryption'] = False
 d['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']
 d['UIStatusBarStyle'] = 'UIStatusBarStyleLightContent'
 ip.write_bytes(plistlib.dumps(d))
+# 4. iOS minimo 15 (richiesto dalle versioni recenti di Xcode), anche per le librerie (Pods)
+pb = pathlib.Path('ios/App/App.xcodeproj/project.pbxproj')
+t = re.sub(r'IPHONEOS_DEPLOYMENT_TARGET = 1[0-4]\.0;', 'IPHONEOS_DEPLOYMENT_TARGET = 15.0;', pb.read_text())
+pb.write_text(t)
+pf = pathlib.Path('ios/App/Podfile')
+if pf.exists():
+    p = re.sub(r"platform :ios, '1[0-4]\.0'", "platform :ios, '15.0'", pf.read_text())
+    if 'CV_TARGET_15' not in p:
+        p = p.replace('post_install do |installer|', '''post_install do |installer|
+  # CV_TARGET_15
+  installer.pods_project.targets.each do |t|
+    t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' }
+  end''', 1)
+    pf.write_text(p)
 print('Progetto iOS pronto')
