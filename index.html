@@ -24,7 +24,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Confronta Vacanze">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"></noscript>
 <style>
 /* VOICE: diretto e affidabile, come un buon comparatore
    IDEA: un'unica ricerca che diventa cinque carte d'imbarco, una per tour operator
@@ -44,7 +47,7 @@ h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.05;margin:0;text-wra
 .wrap{max-width:1240px;margin:0 auto}
 .hero{background:var(--lag);color:#fff}
 .htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;align-items:start}
-.hmap{margin:44px 0 0}
+.hmap{margin:44px 0 0}.hmap.riserva:empty{aspect-ratio:560/333;border-radius:16px;background:rgba(255,255,255,.06)}
 .hdet{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .hdet svg{display:block;width:100%;height:auto}
 .hdet .m{fill:#efe3c8;stroke:#c8b38c;stroke-width:.8;stroke-linejoin:round}
@@ -218,7 +221,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <a class="brand" href="/" style="display:block;text-decoration:none"><b>Confronta</b>Vacanze</a>
     <h1 id="t_tit">Le proposte di 6 tour operator, in un'unica ricerca</h1>
     <p id="t_intro">Scegli meta, aeroporto, data e persone: ti mostriamo le proposte di Alpitour, Francorosso, Eden Viaggi, Veratour, Futura e Valtur in un'unica pagina. Ogni proposta è diversa per albergo e trattamento: scegli quella giusta per te e prenota sul sito del tour operator o in agenzia di viaggi.</p>
-    </div><figure class="hmap" id="hmap" hidden></figure></div>
+    </div><figure class="hmap" id="hmap" hidden></figure></div><script>if(!window.CV_DEST){const h=document.getElementById('hmap');h.hidden=false;h.classList.add('riserva')}</script>
     <nav class="modi" aria-label="Tipo di ricerca"><span aria-current="page">✈️ Volo + soggiorno</span><a href="/crociere">🚢 Crociere <i class="nuovo">MSC e Costa</i></a></nav>
     <form id="f">
       <div><label for="tipo">Tipo di vacanza</label><select id="tipo"></select></div>
