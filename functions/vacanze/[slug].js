@@ -20,7 +20,7 @@ export async function onRequestGet({request,env,params}){
     .on('meta[property="og:title"]',new Attr('content',titolo))
     .on('meta[property="og:image:alt"]',new Attr('content',titolo))
     .on('meta[property="og:description"]',new Attr('content',desc))
-    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+params.slug+'.png?v=2'))
+    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+params.slug+'.png?v=3'))
     .on('#t_tit',new Testo(`Vacanze ${pa(m.n)}: le proposte di sei tour operator`))
     .on('#t_intro',new Testo(intro))
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)}</script>`,{html:true});const f=faqDati(m);if(f.length)e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:f.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
