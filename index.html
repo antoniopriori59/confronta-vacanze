@@ -685,6 +685,10 @@ if(NATIVE){
   try{CAP.Plugins.PushNotifications.addListener('pushNotificationActionPerformed',n=>{const d=(n.notification&&n.notification.data)||{};if(d.meta&&META[d.meta]){$('#meta').value=d.meta;if(d.apt)$('#apt').value=d.apt;render();meteo();$('#ris').scrollIntoView({block:'start'})}})}catch(e){}
   avvMostra();
 }
+/* Link ai tour operator: statistica anonima del clic (solo con consenso) e, nell'app, apertura nel browser interno */
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;let h;try{h=new URL(a.href).hostname}catch(_){return}if(h.endsWith('confrontavacanze.it'))return;
+  const q=window.__q||{};if(window.gtag)gtag('event','apri_tour_operator',{sito:h.replace(/^www\./,''),meta:q.meta||'',aeroporto:q.apt||'',app:NATIVE?'si':'no'});
+  const B=NATIVE&&CAP.Plugins&&CAP.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(()=>window.open(a.href,'_blank'))}});
 if('serviceWorker' in navigator&&!NATIVE)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 render();meteo();
 fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
