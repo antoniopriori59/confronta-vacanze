@@ -652,8 +652,13 @@ function meteo(){
   }).catch(()=>{$('#wsub').textContent='Previsioni momentaneamente non disponibili.'});
 }
 $('#meta').addEventListener('change',meteo);
-$('#f').addEventListener('submit',e=>{e.preventDefault();render();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
-['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',render));
+/* Statistica della ricerca (solo con consenso): meta, aeroporto, mese, notti, adulti. Una volta per combinazione, dopo che l'utente ha smesso di cambiare i campi */
+const QN=q=>({meta:(META[q.meta]||{}).n||q.meta,aeroporto:((APT.find(x=>x.c===q.apt))||{}).n||q.apt});
+let cT,cU='';function cerca(){clearTimeout(cT);cT=setTimeout(()=>{const q=window.__q;if(!q||!window.gtag)return;const k=[q.meta,q.apt,q.data,q.notti,q.adulti].join('|');if(k===cU)return;cU=k;
+  gtag('event','ricerca',Object.assign(QN(q),{mese:(q.data||'').slice(0,7),notti:q.notti,adulti:q.adulti,app:NATIVE?'si':'no'}))},1500)}
+$('#f').addEventListener('submit',e=>{e.preventDefault();render();cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
+['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',()=>{render();cerca()}));
+$('#tipo').addEventListener('change',cerca);
 const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>Vedi le proposte</span></a>`;
   let h=TIPI.map(([t,d,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>usate.add(k));return v.length?`<div class="tipo"><h3>${t}</h3><p>${d}</p><div class="dest">${v.map(card).join('')}</div></div>`:''}).join('');
@@ -689,7 +694,7 @@ if(NATIVE){
 }
 /* Link ai tour operator: statistica anonima del clic (solo con consenso) e, nell'app, apertura nel browser interno */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;let h;try{h=new URL(a.href).hostname}catch(_){return}if(h.endsWith('confrontavacanze.it'))return;
-  const q=window.__q||{};if(window.gtag)gtag('event','apri_tour_operator',{sito:h.replace(/^www\./,''),meta:q.meta||'',aeroporto:q.apt||'',app:NATIVE?'si':'no'});
+  const q=window.__q||{};if(window.gtag)gtag('event','apri_tour_operator',Object.assign(q.meta?QN(q):{meta:'',aeroporto:''},{sito:h.replace(/^www\./,''),app:NATIVE?'si':'no'}));
   const B=NATIVE&&CAP.Plugins&&CAP.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(()=>window.open(a.href,'_blank'))}});
 if('serviceWorker' in navigator&&!NATIVE)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 render();meteo();
