@@ -51,6 +51,10 @@ h2{font-size:26px;margin-bottom:6px}
 .back:hover{background:rgba(255,255,255,.24)}
 .foot{font-size:14px;color:var(--mute)}
 .foot a{color:inherit}
+.cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px 18px;display:none;gap:14px;align-items:center;flex-wrap:wrap}
+.cc p{margin:0;flex:1 1 320px;font-size:14px}.cc a{color:var(--lag)}
+.cc .b{display:flex;gap:8px}.cc button{border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer}
+.cc .no{background:var(--lag2);color:var(--ink)}.cc .si{background:var(--lag);color:#fff}
 </style>
 </head>
 <body>
@@ -110,14 +114,32 @@ h2{font-size:26px;margin-bottom:6px}
 <footer class="band foot">
   <div class="wrap">
     <p>Confronta Vacanze è un servizio indipendente e non vende crociere: la prenotazione avviene sul sito della compagnia o presso le agenzie di viaggio. MSC Crociere e Costa Crociere sono marchi dei rispettivi titolari; Confronta Vacanze non è affiliato a nessuna delle due. Date, itinerari e prezzi sono quelli pubblicati dalle compagnie al momento della ricerca.</p>
-    <p><a href="/">Vacanze: le proposte di 6 tour operator</a> · <a href="/privacy">Privacy e cookie</a></p>
+    <p><a href="/">Vacanze: le proposte di 6 tour operator</a> · <a href="/privacy">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
 </footer>
+<div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
+  <p>Usiamo cookie di statistica (Google Analytics) per capire come viene usato il sito. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
+  <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
+</div>
 <script>
-/* Nell'app per iPhone i siti delle compagnie si aprono nel browser interno, come nella home */
-(function(){var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return;
+/* Consenso cookie e Google Analytics: stessa scelta e stesso ID della home (la scelta fatta in una pagina vale anche nell'altra) */
+(function(){
+  var ID='G-0EK305BG4T',K='cv_consenso',cc=document.getElementById('cc');
+  function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(K,v)}catch(e){}}
+  function ga(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ID,{anonymize_ip:true})}
+  function show(){cc.style.display='flex'}
+  var v=get();if(v==='si')ga();else if(v!=='no')show();
+  document.getElementById('cc_si').onclick=function(){set('si');cc.style.display='none';ga()};
+  document.getElementById('cc_no').onclick=function(){set('no');cc.style.display='none';if(window.__ga){location.reload()}};
+  document.getElementById('cc_open').onclick=function(e){e.preventDefault();show()};
+})();
+/* Clic sulle compagnie: statistica (solo con consenso) e, nell'app per iPhone, apertura nel browser interno */
+(function(){var C=window.Capacitor,NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform());
   document.addEventListener('click',function(e){var a=e.target.closest('a[href^="http"]');if(!a)return;var h;try{h=new URL(a.href).hostname}catch(_){return}if(/(^|\.)confrontavacanze\.it$/.test(h))return;
-    var B=C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
+    var card=a.closest('.card'),t=card&&card.querySelector('h3'),sez=a.closest('section'),s2=sez&&sez.querySelector('h2');
+    if(window.gtag)gtag('event','apri_crociera',{sito:h.replace(/^www\./,''),zona:t?t.textContent.trim():'',tipo:s2?s2.textContent.trim():'',app:NATIVE?'si':'no'});
+    var B=NATIVE&&C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
 })();
 </script>
 </body>
