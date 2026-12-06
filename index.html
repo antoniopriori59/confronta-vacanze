@@ -251,6 +251,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <p class="ril" id="ril"></p>
     <p class="ril" id="t_hotel">I prezzi cambiano da un tour operator all'altro perché sono prodotti diversi per trattamento e qualità dell'albergo: confronta le proposte in base ai tuoi gusti, ai tuoi desideri e al tuo budget.</p>
     <div class="grid" id="ris"></div>
+    <p class="ril" id="t_vend">Le offerte sono vendute dai tour operator indicati: la prenotazione avviene sul loro sito.<span id="t_vend_app" hidden> Se hai già un account presso un tour operator, nell'app potrebbe esserti chiesto di accedere di nuovo.</span></p>
   </div>
 </main>
 
@@ -684,6 +685,7 @@ if(NATIVE){
   $('#avvlist').addEventListener('click',async e=>{const b=e.target.closest('button.x');if(!b||!TOK)return;await api({azione:'elimina',token:TOK,id:+b.dataset.id}).catch(()=>{});avvMostra()});
   try{CAP.Plugins.PushNotifications.addListener('pushNotificationActionPerformed',n=>{const d=(n.notification&&n.notification.data)||{};if(d.meta&&META[d.meta]){$('#meta').value=d.meta;if(d.apt)$('#apt').value=d.apt;render();meteo();$('#ris').scrollIntoView({block:'start'})}})}catch(e){}
   avvMostra();
+  $('#t_vend_app').hidden=false;
 }
 /* Link ai tour operator: statistica anonima del clic (solo con consenso) e, nell'app, apertura nel browser interno */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;let h;try{h=new URL(a.href).hostname}catch(_){return}if(h.endsWith('confrontavacanze.it'))return;
