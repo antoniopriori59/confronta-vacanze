@@ -295,10 +295,13 @@ html.casa .copert{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);font-size
 .voce button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .voce button.on{background:var(--cor);color:#fff;border-color:var(--cor)}
 .voce small{font-size:13px;opacity:.8;flex:1 1 220px}
+html.casa.annuncio .hero{min-height:0}
+html.casa.annuncio .brand{padding-bottom:28px}
+@media(max-width:600px){html.casa.annuncio .hero{background-size:cover;background-position:center}html.casa.annuncio .hero::before{height:auto;bottom:0;background:linear-gradient(180deg,rgba(3,25,30,.55),rgba(3,25,30,.35))}html.casa.annuncio .brand{padding-bottom:20px}}
 </style>
 </head>
 <body>
-<script>if(!window.CV_DEST)document.documentElement.classList.add('casa')</script>
+<script>if(!window.CV_DEST)document.documentElement.classList.add('casa');(function(){try{var u=new URLSearchParams(location.search),r=document.referrer||'';if(u.has('fbclid')||/facebook|instagram/i.test(u.get('utm_source')||'')||/facebook\.com|instagram\.com/.test(r))document.documentElement.classList.add('annuncio')}catch(e){}})()</script>
 
 <header class="band hero">
   <div class="wrap">
@@ -478,6 +481,7 @@ html.casa .copert{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);font-size
 
 <script>
 {
+const CV_SALVATA=(()=>{try{return !!localStorage.getItem('cv')}catch(e){return false}})();
 const MESI=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
 const MESIL=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const APT=[
@@ -838,6 +842,11 @@ if(NATIVE){
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;let h;try{h=new URL(a.href).hostname}catch(_){return}if(h.endsWith('confrontavacanze.it'))return;
   const q=window.__q||{};{const n=q.meta?QN(q):{meta:'',aeroporto:''};conta('clic',h.replace(/^www\./,''),n.meta,n.aeroporto)}if(window.gtag)gtag('event','apri_tour_operator',Object.assign(q.meta?QN(q):{meta:'',aeroporto:''},{sito:h.replace(/^www\./,''),app:NATIVE?'si':'no'}));
   const B=NATIVE&&CAP.Plugins&&CAP.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(()=>window.open(a.href,'_blank'))}});
+/* Arrivo da un annuncio Facebook o Instagram: proposte subito sotto la ricerca; aeroporto più vicino se non c'è una ricerca salvata */
+(()=>{const H=document.documentElement;
+  if(H.classList.contains('annuncio')&&H.classList.contains('casa')){const mn=document.querySelector('main.band'),tr=document.querySelector('.trust');if(mn&&tr)tr.parentNode.insertBefore(mn,tr)}
+  if(!CV_SALVATA&&!NATIVE)fetch('/api/dove').then(r=>r.json()).then(j=>{if(j&&APT.some(x=>x.c===j.apt)&&$('#apt').value!==j.apt){$('#apt').value=j.apt;render();meteo()}}).catch(()=>{});
+})();
 /* Arrivo sul sito da fuori: conteggio anonimo della provenienza (Facebook, Google, altro sito, diretto o app), senza cookie */
 (()=>{let r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(r.endsWith('confrontavacanze.it'))return;
   const u=new URLSearchParams(location.search);let p=NATIVE?'app':(u.get('utm_source')||(u.has('fbclid')?'facebook':u.has('gclid')?'google':'')||r.replace(/^(www|m|l|lm)\./,'')||'diretto').toLowerCase();
