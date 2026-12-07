@@ -41,6 +41,8 @@ h2{font-size:26px;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .card h3{font-size:19px}
+.card{scroll-margin-top:24px}.card:target{border-color:var(--cor);box-shadow:0 0 0 3px var(--cor)}
+.nuova{font-size:13px;color:var(--mute);margin:10px 0 0}
 .card p{margin:0;color:var(--mute);font-size:14px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 .btns a{text-decoration:none;border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;border:1.5px solid var(--lag);color:light-dark(#0a5c63,#9fd6cf)}
@@ -82,21 +84,21 @@ h2{font-size:26px;margin-bottom:6px}
 <section class="band">
   <div class="wrap">
     <h2>Per zona</h2>
-    <p class="mute">Le zone più richieste dall'Italia, con le proposte delle due compagnie.</p>
+    <p class="mute">Le zone più richieste dall'Italia, con le proposte delle due compagnie.</p><p class="nuova">↗ I siti di MSC e Costa si aprono a parte: Confronta Vacanze resta aperto e ci torni quando vuoi.</p>
     <div class="grid">
-      <div class="card"><h3>Mediterraneo</h3><p>Spagna, Francia, Grecia, Turchia, Croazia e isole: la crociera classica, anche di una settimana.</p>
+      <div class="card" id="mediterraneo"><h3>Mediterraneo</h3><p>Spagna, Francia, Grecia, Turchia, Croazia e isole: la crociera classica, anche di una settimana.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/search?area=MED" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/destinazioni/mediterraneo-occidentale.html" target="_blank" rel="noopener">Costa occidentale</a><a href="https://www.costacrociere.it/destinazioni/mediterraneo-orientale.html" target="_blank" rel="noopener">Costa orientale</a></div></div>
-      <div class="card"><h3>Nord Europa</h3><p>Fiordi norvegesi, capitali del Baltico e Islanda, soprattutto da maggio a settembre.</p>
+      <div class="card" id="nord-europa"><h3>Nord Europa</h3><p>Fiordi norvegesi, capitali del Baltico e Islanda, soprattutto da maggio a settembre.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/search?area=NOR" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/destinazioni/nord-europa.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Canarie e Madeira</h3><p>Sole tutto l'anno, anche in autunno e in inverno.</p>
+      <div class="card" id="canarie"><h3>Canarie e Madeira</h3><p>Sole tutto l'anno, anche in autunno e in inverno.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/search?area=WEE" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/destinazioni/isole-canarie.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Caraibi e Antille</h3><p>Crociere con volo incluso, da novembre ad aprile.</p>
+      <div class="card" id="caraibi"><h3>Caraibi e Antille</h3><p>Crociere con volo incluso, da novembre ad aprile.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/search?area=CAR" target="_blank" rel="noopener">MSC Caraibi</a><a class="msc" href="https://www.msccrociere.it/search?area=SOC" target="_blank" rel="noopener">MSC Antille</a><a href="https://www.costacrociere.it/destinazioni/caraibi.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Emirati Arabi</h3><p>Dubai, Abu Dhabi e Oman, nei mesi invernali.</p>
+      <div class="card" id="emirati"><h3>Emirati Arabi</h3><p>Dubai, Abu Dhabi e Oman, nei mesi invernali.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/destinazioni/emirati" target="_blank" rel="noopener">MSC</a><span>Costa: non in programma</span></div></div>
-      <div class="card"><h3>Sud America</h3><p>Brasile e Argentina durante l'estate australe.</p>
+      <div class="card" id="sud-america"><h3>Sud America</h3><p>Brasile e Argentina durante l'estate australe.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/search?area=SOA" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/destinazioni/sud-america.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Minicrociere</h3><p>Da 2 a 5 notti, per un weekend lungo o per provare la crociera la prima volta.</p>
+      <div class="card" id="minicrociere"><h3>Minicrociere</h3><p>Da 2 a 5 notti, per un weekend lungo o per provare la crociera la prima volta.</p>
         <div class="btns"><a class="msc" href="https://www.msccrociere.it/mini-crociere" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/destinazioni/mini-crociere.html" target="_blank" rel="noopener">Costa</a></div></div>
     </div>
   </div>
@@ -105,17 +107,17 @@ h2{font-size:26px;margin-bottom:6px}
 <section class="band alt">
   <div class="wrap">
     <h2>Per porto di partenza</h2>
-    <p class="mute">Le crociere che partono dai porti italiani: si arriva in auto o in treno, senza volo.</p>
+    <p class="mute">Le crociere che partono dai porti italiani: si arriva in auto o in treno, senza volo.</p><p class="nuova">↗ I siti di MSC e Costa si aprono a parte: Confronta Vacanze resta aperto e ci torni quando vuoi.</p>
     <div class="grid">
-      <div class="card"><h3>Genova</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=GOA" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/genova.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Savona</h3><div class="btns"><a href="https://www.costacrociere.it/porti/savona.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Civitavecchia (Roma)</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=CVV" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/civitavecchia.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Napoli</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=NAP" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/napoli.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Bari</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=BRI" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/bari.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Palermo</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=PMO" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/palermo.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Trieste</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=TRS" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/trieste.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>Venezia</h3><div class="btns"><a href="https://www.costacrociere.it/porti/venezia.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card"><h3>La Spezia</h3><div class="btns"><a href="https://www.costacrociere.it/porti/la-spezia.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="genova"><h3>Genova</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=GOA" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/genova.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="savona"><h3>Savona</h3><div class="btns"><a href="https://www.costacrociere.it/porti/savona.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="civitavecchia"><h3>Civitavecchia (Roma)</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=CVV" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/civitavecchia.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="napoli"><h3>Napoli</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=NAP" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/napoli.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="bari"><h3>Bari</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=BRI" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/bari.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="palermo"><h3>Palermo</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=PMO" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/palermo.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="trieste"><h3>Trieste</h3><div class="btns"><a class="msc" href="https://www.msccrociere.it/search?embkPort=TRS" target="_blank" rel="noopener">MSC</a><a href="https://www.costacrociere.it/porti/trieste.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="venezia"><h3>Venezia</h3><div class="btns"><a href="https://www.costacrociere.it/porti/venezia.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="la-spezia"><h3>La Spezia</h3><div class="btns"><a href="https://www.costacrociere.it/porti/la-spezia.html" target="_blank" rel="noopener">Costa</a></div></div>
     </div>
   </div>
 </section>
