@@ -66,7 +66,19 @@ h2{font-size:26px;margin-bottom:6px}
 .cc p{margin:0;flex:1 1 320px;font-size:14px}.cc a{color:var(--lag)}
 .cc .b{display:flex;gap:8px}.cc button{border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-serif;cursor:pointer}
 .cc .no{background:var(--lag2);color:var(--ink)}.cc .si{background:var(--lag);color:#fff}
-</style>
+.itg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px;align-items:start}
+@media(max-width:960px){.itg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.itg{grid-template-columns:1fr}}
+.itz{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.itz h3{font-size:19px;margin:14px 16px 2px}.itz>p{margin:0 16px 10px;color:var(--mute);font-size:14px}
+.itz svg{display:block;width:100%;height:auto}
+.itz .land{fill:#efe3c8;stroke:#c8b38c;stroke-width:.7;stroke-linejoin:round}
+.itz .rot{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:1.4;stroke-dasharray:3 4}
+.itz .sci{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.itz .pt{fill:#0b4a52;stroke:#fff;stroke-width:1.6}.itz .pt.on{fill:#ff6b4a}
+.itz .lab{font:700 18px Inter,sans-serif;fill:#0b4a52;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-width:5px;stroke-linejoin:round}
+.itz .nv path{fill:#fff;stroke:#0b4a52;stroke-width:1}.itz .nv .f{fill:#ff6b4a}
+.itz .cap{margin:0;padding:10px 16px 4px;font-weight:600;font-size:14px;color:light-dark(#0a5c63,#9fd6cf);min-height:1.5em}
+.itz .vai{display:inline-block;margin:0 16px 14px;font:600 14px Inter,sans-serif;color:light-dark(#0a5c63,#9fd6cf)}</style>
 </head>
 <body>
 
@@ -104,7 +116,15 @@ h2{font-size:26px;margin-bottom:6px}
   </div>
 </section>
 
-<section class="band alt">
+<section class="band alt" id="itinerari">
+  <div class="wrap">
+    <h2>Gli itinerari sulla mappa</h2>
+    <p class="mute">Un esempio di itinerario per ogni zona, con la nave che va da un porto all'altro. Gli itinerari veri cambiano con la nave e la data: li trovi sul sito della compagnia.</p>
+    <div class="itg" id="itg"></div>
+  </div>
+</section>
+
+<section class="band">
   <div class="wrap">
     <h2>Per porto di partenza</h2>
     <p class="mute">Le crociere che partono dai porti italiani: si arriva in auto o in treno, senza volo.</p><p class="nuova">↗ I siti di Costa e MSC si aprono a parte: Confronta Vacanze resta aperto e ci torni quando vuoi.</p>
@@ -189,5 +209,37 @@ h2{font-size:26px;margin-bottom:6px}
   }).catch(function(){});
 })();
 </script>
-</body>
+<script>
+/* Mappe degli itinerari per zona (coste: Natural Earth, pubblico dominio); la nave si muove solo quando la mappa è visibile */
+(function(){var g=document.getElementById('itg');if(!g||!window.fetch)return;
+  var ZONE=[['mediterraneo','Mediterraneo','Genova, Marsiglia, Barcellona, Palermo, Civitavecchia'],['nord-europa','Nord Europa','Kiel, Copenaghen, Oslo, Bergen'],['canarie','Canarie e Madeira','Tenerife, Gran Canaria, Lanzarote, Madeira'],['caraibi','Caraibi e Antille','Guadalupa, Martinica, Barbados, Santa Lucia, Antigua'],['emirati','Emirati Arabi','Dubai, Abu Dhabi, Sir Bani Yas, Doha'],['sud-america','Sud America (Brasile)','Santos, Ilhabela, Rio de Janeiro, Búzios']];
+  var NAVE='<g class="nv"><path d="M-13 1h26l-5 6h-17z"/><path d="M-9-3h17v4h-17z"/><path d="M-6-7h11v4h-11z"/><path class="f" d="M0-11h3.5v4h-3.5z"/></g>';
+  var fermo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ease(f){return f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2}
+  fetch('/crociere-mappe.json').then(function(r){return r.json()}).then(function(Z){
+    ZONE.forEach(function(zz){var k=zz[0],z=Z[k];if(!z)return;
+      var porti=[],vis={};z.r.forEach(function(p){if(p[0]&&!vis[p[0]]){vis[p[0]]=1;porti.push(p)}});
+      var tutto='M'+z.r.map(function(p){return p[1]+','+p[2]}).join('L');
+      var lab=porti.map(function(p){var n=p[0],x=p[1],y=p[2],dx=(x>z.W*.72||n.indexOf('Rio')===0)?-9:9,ty=/zios$/.test(n)?y+24:y-8;
+        return '<circle class="pt" data-n="'+n+'" cx="'+x+'" cy="'+y+'" r="6"/><text class="lab" x="'+(x+dx)+'" y="'+ty+'" text-anchor="'+(dx<0?'end':'start')+'">'+n+'</text>'}).join('');
+      var d=document.createElement('div');d.className='itz';
+      d.innerHTML='<h3>'+zz[1]+'</h3><p>'+zz[2]+'</p><svg viewBox="0 0 '+z.W+' '+z.H+'" role="img" aria-label="Mappa '+zz[1]+': itinerario d\'esempio '+zz[2]+'"><defs><radialGradient id="m'+k+'" cx=".5" cy=".5" r=".8"><stop offset="0" stop-color="#1a8a92"/><stop offset=".6" stop-color="#0e6f78"/><stop offset="1" stop-color="#0a5c63"/></radialGradient></defs><rect width="'+z.W+'" height="'+z.H+'" fill="url(#m'+k+')"/><path class="land" d="'+z.d+'"/><path class="rot" d="'+tutto+'"/><path class="sci"/>'+lab+'<g class="mz">'+NAVE+'</g></svg><p class="cap"></p><a class="vai" href="#'+k+'">Vedi le proposte per questa zona ↑</a>';
+      g.appendChild(d);
+      var svg=d.querySelector('svg'),sci=svg.querySelector('.sci'),mz=svg.querySelector('.mz'),nv=mz.querySelector('.nv'),cap=d.querySelector('.cap');
+      var tappe=[],cur=[],prev=z.r[0][0];z.r.forEach(function(p,i){cur.push(p[1]+','+p[2]);if(p[0]&&i>0){tappe.push({a:prev,b:p[0],d:'M'+cur.join('L')});prev=p[0];cur=[p[1]+','+p[2]]}});
+      var i=0,visibile=false,attesa=null,gira=false;
+      function pos(x){var p=sci.getPointAtLength(x),q=sci.getPointAtLength(Math.min(sci.getTotalLength(),x+2));mz.setAttribute('transform','translate('+p.x+' '+p.y+')');nv.setAttribute('transform',q.x<p.x-.01?'scale(-1 1)':'')}
+      function evid(n){svg.querySelectorAll('.pt').forEach(function(c){c.classList.toggle('on',c.getAttribute('data-n')===n)})}
+      function va(){var s=tappe[i];sci.setAttribute('d',s.d);var T=sci.getTotalLength(),dur=Math.max(2400,T*14),t0=null;cap.textContent=s.a+' → '+s.b;evid(s.b);gira=true;
+        function f(ts){if(t0===null)t0=ts;var e=ease(Math.min(1,(ts-t0)/dur)),x=e*T;pos(x);sci.style.strokeDasharray=x+' '+T;
+          if(e<1)requestAnimationFrame(f);else{gira=false;cap.textContent='Scalo a '+s.b;i=(i+1)%tappe.length;attesa=setTimeout(function(){attesa=null;if(visibile)va()},1500)}}
+        requestAnimationFrame(f)}
+      sci.setAttribute('d',tappe[0].d);pos(0);sci.style.strokeDasharray='0 99999';evid(tappe[0].a);cap.textContent='Partenza da '+tappe[0].a;
+      if(fermo){cap.textContent=tappe.map(function(s){return s.a}).concat(tappe[tappe.length-1].b).join(' → ');sci.setAttribute('d',tutto);sci.style.strokeDasharray='';return}
+      if(!('IntersectionObserver' in window)){visibile=true;va();return}
+      new IntersectionObserver(function(en){visibile=en[0].isIntersecting;if(visibile&&!gira&&!attesa)va()},{threshold:.3}).observe(svg);
+    });
+  }).catch(function(){});
+})();
+</script></body>
 </html>
