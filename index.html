@@ -213,9 +213,87 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .modi a,.modi span{white-space:nowrap}
 @media(max-width:480px){.modi{display:flex}.modi a,.modi span{flex:1;justify-content:center;padding:9px 10px}.modi .nuovo{display:none}}
 .crociera{display:inline-block;margin-top:18px;font:700 18px Manrope,Inter,sans-serif;color:inherit;text-decoration:underline;text-underline-offset:4px}
+/* Home con foto (solo home, non le pagine delle mete) */
+html:not(.casa) .solo-casa{display:none}
+html.casa .hero{position:relative;display:flex;min-height:min(90vh,800px);background:#062f33 url(/foto/hero.jpg) center 55%/cover no-repeat}
+html.casa .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,25,30,.62) 0%,rgba(3,25,30,.2) 55%,rgba(3,25,30,0) 80%),linear-gradient(180deg,rgba(3,25,30,.5) 0%,rgba(3,25,30,0) 28%,rgba(3,25,30,.3) 62%,rgba(3,25,30,.88) 100%)}
+html.casa .hero>.wrap{position:relative;flex:1;display:flex;flex-direction:column}
+html.casa .htop{display:flex;flex-direction:column;flex:1}
+html.casa .htop>div{flex:1;display:flex;flex-direction:column}
+html.casa .brand{margin-bottom:auto;padding-bottom:48px;color:#fff;font-size:21px}
+html.casa .hero h1{font-size:clamp(34px,5.4vw,60px);letter-spacing:-.02em;max-width:18ch;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+html.casa .hero p{color:#fff;font-size:18px;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+html.casa .modi{align-self:flex-start;background:rgba(0,0,0,.32);backdrop-filter:blur(6px)}
+html.casa form label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.casa .copert{align-self:flex-start}
+@media(min-width:901px){html.casa form{grid-template-columns:repeat(6,minmax(0,1fr)) minmax(120px,auto)}}
+html.casa form{background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:20px;padding:14px 16px}
+html.casa form label{color:#566b6f;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+html.casa form select,html.casa form input{background:#f1f6f6}
+html.casa .go{font-size:17px;border-radius:12px;min-height:48px}
+html.casa .copert{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);font-size:15px}
+@media(max-width:600px){
+  html.casa .hero{display:block;min-height:0;background:#062f33 url(/foto/hero.jpg) 50% 0/auto 54vh no-repeat}
+  html.casa .hero::before{bottom:auto;height:54vh;background:linear-gradient(180deg,rgba(3,25,30,.45) 0,rgba(3,25,30,0) 24%,rgba(3,25,30,0) 58%,#062f33 100%)}
+  html.casa .brand{padding-bottom:calc(36vh - 40px)}
+  html.casa .hero h1{font-size:31px}
+  html.casa #t_intro{display:none}
+  html.casa .go{grid-column:1/-1}
+  html.casa .modi{align-self:stretch}
+  html.casa form{gap:8px;padding:12px}
+  html.casa .copert{font-size:14px}}
+.trust{background:#062f33;color:#fff;padding:20px max(5vw,16px)}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.trust .t{display:flex;gap:12px;align-items:center;font-size:13px;color:#cfe9e6}
+.trust .t span{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:19px}
+.trust .t b{display:block;font-size:16px;color:#fff}
+@media(max-width:860px){.trust .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.trust .wrap{grid-template-columns:1fr;gap:12px}}
+.mhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.mhead h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em}
+.mfil{display:flex;gap:8px;flex-wrap:wrap}
+.mfil button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.mfil button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media(max-width:1000px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mgrid{gap:12px}}
+.mcard{position:relative;display:block;border-radius:18px;overflow:hidden;aspect-ratio:3/4;color:#fff;text-decoration:none;box-shadow:0 10px 30px rgba(6,47,51,.14);isolation:isolate;background:#0a5c63}
+.mcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.mcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.75))}
+.mcard .pl{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}
+.mcard .pl span{background:rgba(255,255,255,.93);color:#0f262b;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.mcard .pl .hot{background:var(--cor);color:#fff}
+.mcard .bt{position:absolute;left:16px;right:16px;bottom:16px}
+.mcard h3{font-size:22px}
+.mcard .in{font-size:13px;opacity:.92;margin:3px 0 8px}
+.mcard .pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;white-space:nowrap}
+.mcard .pr b{font:800 26px Manrope,Inter,sans-serif}
+.mcard .pr small{font-size:12px;opacity:.88}
+@media(prefers-reduced-motion:no-preference){.mcard{transition:transform .25s,box-shadow .25s}.mcard img{transition:transform .6s}.mcard:hover{transform:translateY(-5px);box-shadow:0 22px 44px rgba(6,47,51,.24)}.mcard:hover img{transform:scale(1.06)}}
+@media(max-width:520px){.mcard h3{font-size:17px}.mcard .pr b{font-size:20px}.mcard .in{font-size:11px}.mcard .pl span{font-size:10px;padding:4px 8px}}
+.mnota{font-size:13px;color:var(--mute);margin:14px 0 0}
+.vola{background:radial-gradient(1200px 500px at 70% 30%,#0b2a44,#02060f);color:#f2f6fb}
+.vola .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:44px;align-items:center}
+.vola h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.02em}
+.vola p{color:#c9d6e2;margin:14px 0 20px}
+.vola .rt{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:12px 16px;border-radius:14px;margin-bottom:10px}
+.vola .rt i{font-style:normal;width:36px;height:36px;border-radius:50%;background:var(--cor);display:grid;place-items:center}
+.vola .rt b{display:block}.vola .rt small{color:#aebdcb}
+.vola .hmap{margin:0;max-width:none}
+@media(max-width:860px){.vola .wrap{grid-template-columns:1fr;gap:24px}.vola .hmap figcaption{display:block}}
+.passi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+@media(max-width:800px){.passi{grid-template-columns:1fr}}
+.passo{background:var(--lag2);border-radius:18px;padding:24px}
+.passo i{font-style:normal;width:42px;height:42px;border-radius:13px;background:var(--lag);color:#fff;font:800 19px Manrope,sans-serif;display:grid;place-items:center;margin-bottom:14px}
+.passo h3{font-size:20px;margin-bottom:6px}.passo p{margin:0;color:var(--mute)}
+.tos{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;justify-content:center;margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.tos small{color:var(--mute);font-weight:600}.tos b{font:800 19px Manrope,sans-serif;color:var(--mute)}
+.cruise{background:linear-gradient(90deg,#06323b 0%,rgba(6,50,59,.9) 42%,rgba(6,50,59,.2) 85%),#06323b url(/foto/crociera.jpg) center/cover no-repeat}
+@media(max-width:700px){.cruise{background:linear-gradient(180deg,rgba(6,50,59,.55),rgba(6,50,59,.95) 55%),#06323b url(/foto/crociera.jpg) center top/cover no-repeat}}
 </style>
 </head>
 <body>
+<script>if(!window.CV_DEST)document.documentElement.classList.add('casa')</script>
 
 <header class="band hero">
   <div class="wrap">
@@ -239,6 +317,22 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
   </div>
 </header>
 
+<div class="trust solo-casa"><div class="wrap">
+  <div class="t"><span>🏷️</span><div><b>6 tour operator</b>Alpitour, Eden, Veratour e altri</div></div>
+  <div class="t"><span>🔄</span><div><b>Aggiornato ogni settimana</b>prezzi presi dai loro siti</div></div>
+  <div class="t"><span>💚</span><div><b>Gratuito e indipendente</b>nessun costo aggiunto</div></div>
+  <div class="t"><span>🔒</span><div><b>Prenoti da loro</b>sul sito del tour operator o in agenzia</div></div>
+</div></div>
+
+<section class="band solo-casa" id="mete">
+  <div class="wrap">
+    <div class="mhead"><h2>Le mete più cercate</h2>
+      <div class="mfil" id="mfil"><button type="button" aria-pressed="true" data-f="tutte">Tutte</button><button type="button" aria-pressed="false" data-f="vicino">Entro 5 ore</button><button type="button" aria-pressed="false" data-f="lontano">Lungo raggio</button><button type="button" aria-pressed="false" data-f="caldo">Più di 28°</button></div></div>
+    <div class="mgrid" id="mgrid"></div>
+    <p class="mnota" id="mnota"></p>
+  </div>
+</section>
+
 <main class="band">
   <div class="wrap">
     <div class="head"><div><h2 id="rtit">Le proposte di 6 tour operator</h2><div class="mute" id="rsub"></div></div>
@@ -257,6 +351,31 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <p class="ril" id="t_vend">Le offerte sono vendute dai tour operator indicati: la prenotazione avviene sul loro sito.<span id="t_vend_app" hidden> Se hai già un account presso un tour operator, nell'app potrebbe esserti chiesto di accedere di nuovo.</span></p>
   </div>
 </main>
+
+<section class="band vola solo-casa" id="vola">
+  <div class="wrap">
+    <div>
+      <h2>Da Milano e Roma verso il sole</h2>
+      <p>Voli diretti o con uno scalo, già compresi nel prezzo del pacchetto. Si va da 2 ore di volo per la Tunisia a 12 ore per il Messico.</p>
+      <div class="rt"><i>✈</i><div><b>Milano Malpensa</b><small>tutte le mete</small></div></div>
+      <div class="rt"><i>✈</i><div><b>Roma Fiumicino</b><small>le mete più richieste</small></div></div>
+    </div>
+    <div id="vbox"></div>
+  </div>
+</section>
+<script>if(!window.CV_DEST)document.getElementById('vbox').appendChild(document.getElementById('hmap'))</script>
+
+<section class="band solo-casa" id="come">
+  <div class="wrap">
+    <h2>Come funziona</h2>
+    <div class="passi">
+      <div class="passo"><i>1</i><h3>Scegli meta e date</h3><p>Dicci dove, quando, da quale aeroporto e in quanti partite.</p></div>
+      <div class="passo"><i>2</i><h3>Confronta le proposte</h3><p>Vedi in una pagina albergo, trattamento e prezzo di ogni tour operator.</p></div>
+      <div class="passo"><i>3</i><h3>Prenota da loro</h3><p>Un clic e sei sul sito del tour operator. Oppure vai in agenzia con il preventivo.</p></div>
+    </div>
+    <div class="tos"><small>Confrontiamo le proposte di</small><b>Alpitour</b><b>Francorosso</b><b>Eden Viaggi</b><b>Veratour</b><b>Futura</b><b>Valtur</b></div>
+  </div>
+</section>
 
 <section class="band" id="lastminute" hidden>
   <div class="wrap">
@@ -346,6 +465,7 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
     <p id="t_prezzi"><strong>Prezzi indicativi.</strong> I prezzi sono rilevati sui siti dei tour operator alla data indicata e possono cambiare in qualsiasi momento, anche per disponibilità, date e aeroporto di partenza diversi. Fa fede solo il prezzo pubblicato dal tour operator al momento della prenotazione. Confronta Vacanze non vende viaggi e non è responsabile di eventuali differenze.</p>
     <p id="dlist"></p>
     <p>Documenti per cittadini italiani: verifica sempre su viaggiaresicuri.it prima della partenza.</p>
+    <p style="font-size:12px;opacity:.75">Foto: Unsplash.</p>
     <p><a href="/crociere">Crociere</a> · <a href="/privacy">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
 </footer>
@@ -668,7 +788,18 @@ const slug=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 function dgrid(){const usate=new Set(),card=k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>Vedi le proposte</span></a>`;
   let h=TIPI.map(([t,d,ks])=>{const v=ks.filter(k=>META[k]);v.forEach(k=>usate.add(k));return v.length?`<div class="tipo"><h3>${t}</h3><p>${d}</p><div class="dest">${v.map(card).join('')}</div></div>`:''}).join('');
   const altre=Object.keys(META).filter(k=>!usate.has(k));if(altre.length)h+=`<div class="tipo"><h3>Altre mete</h3><div class="dest">${altre.map(card).join('')}</div></div>`;
-  $('#dgrid').innerHTML=h;caldo()}
+  $('#dgrid').innerHTML=h;caldo();meteCasa()}
+/* Home: schede con foto delle mete più cercate, prezzo più basso per persona dalla rilevazione */
+const MFOTO=['maldive','sharm','zanzibar','messico','tenerife','capoverde','kenya','mauritius'],MVIC=['sharm','tenerife'];let mF='tutte';
+function meteCasa(){const g=$('#mgrid');if(!g||window.CV_DEST)return;const mi=new Date().getMonth();
+  const v=MFOTO.filter(k=>META[k]).map(k=>{const m=META[k],ps=Object.values(PREZZI[k]||{}).map(x=>+x.p).filter(x=>x>0),da=ps.length?Math.round(Math.min(...ps)/2):0,tm=(m.tm||[])[mi];
+    return{k,n:m.n,da,tm,vo:String(m.volo||'').split(',')[0].replace(/^circa\s*/i,''),vic:MVIC.includes(k)}});
+  const minp=Math.min(...v.filter(x=>x.da).map(x=>x.da)),it=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+  g.innerHTML=v.filter(x=>mF==='tutte'||(mF==='vicino'&&x.vic)||(mF==='lontano'&&!x.vic)||(mF==='caldo'&&x.tm>28)).map(x=>`<a class="mcard" href="/vacanze/${slug(x.n)}"><img src="/foto/${x.k}.jpg" alt="${x.n}" loading="lazy" width="640" height="427">
+    <div class="pl">${x.tm?`<span>☀ ${x.tm}° a ${MESIL[mi]}</span>`:''}${x.da&&x.da===minp?'<span class="hot">Il più economico</span>':''}</div>
+    <div class="bt"><h3>${x.n}</h3><div class="in">✈ ${x.vo}${x.vo?' · ':''}7 notti</div>${x.da?`<div class="pr"><small>da</small><b>${it(x.da)} €</b><small>a persona</small></div>`:''}</div></a>`).join('');
+  $('#mnota').textContent=`Prezzo più basso trovato tra i 6 tour operator, volo e albergo compresi, per persona (2 adulti, 7 notti, volo da Milano: prezzo totale diviso per 2). Rilevazione del ${RIL.data}.`}
+$('#mfil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mF=b.dataset.f;$('#mfil').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));meteCasa()});
 function caldo(){const m=new Date().getMonth(),v=Object.keys(EXTRA).filter(k=>META[k]).sort((a,b)=>EXTRA[b].mare[m]-EXTRA[a].mare[m]).slice(0,5);if(!v.length)return;
   $('#caldo').innerHTML=`<div class="tipo"><h3>🌊 Dove il mare è più caldo a ${MESIL[m]}</h3><p>Le cinque mete con l'acqua più calda in questo mese, in media.</p><div class="dest">${v.map(k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>${String(EXTRA[k].mare[m]).replace('.',',')}° in media</span></a>`).join('')}</div></div>`}
 function dlist(){dgrid();$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
