@@ -49,6 +49,15 @@ h2{font-size:26px;margin-bottom:6px}
 .alt{background:var(--lag2)}
 .back{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font:600 15px Inter,sans-serif;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;margin-bottom:18px}
 .back:hover{background:rgba(255,255,255,.24)}
+.medi{margin:22px 0 0;max-width:760px}
+.medi svg{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.medi .land{fill:#efe3c8;stroke:#c8b38c;stroke-width:.5}
+.medi .rot{fill:none;stroke:#fff;stroke-opacity:.3;stroke-width:1.2;stroke-dasharray:3 4}
+.medi .sci{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.medi .porto circle{fill:var(--cor,#ff6b4a);stroke:#fff;stroke-width:1.5;transition:r .3s}
+.medi .porto.on circle{r:6.5}
+.medi .porto text{font:600 11px Inter,sans-serif;fill:#0f262b;paint-order:stroke;stroke:#efe3c8;stroke-width:3px}
+.medi figcaption{font-size:14px;color:#cfe9e6;margin-top:8px;min-height:1.4em}
 .foot{font-size:14px;color:var(--mute)}
 .foot a{color:inherit}
 .cc{position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:760px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:16px 18px;display:none;gap:14px;align-items:center;flex-wrap:wrap}
@@ -65,6 +74,7 @@ h2{font-size:26px;margin-bottom:6px}
     <a class="brand" href="/"><b>Confronta</b>Vacanze</a>
     <h1>Crociere MSC e Costa: le proposte per zona e porto di partenza</h1>
     <p>Scegli la zona o il porto da cui vuoi partire: ti portiamo direttamente sulle crociere disponibili di MSC Crociere e Costa Crociere. Date, cabine e prezzi aggiornati li trovi sul sito della compagnia.</p>
+    <figure class="medi" id="medi" hidden><figcaption id="medic">Un esempio di itinerario nel Mediterraneo occidentale</figcaption></figure>
   </div>
 </header>
 
@@ -147,6 +157,34 @@ h2{font-size:26px;margin-bottom:6px}
     conta('crociera',h.replace(/^www\./,''),t?t.textContent.trim():'',s2?s2.textContent.trim():'');
     if(window.gtag)gtag('event','apri_crociera',{sito:h.replace(/^www\./,''),zona:t?t.textContent.trim():'',tipo:s2?s2.textContent.trim():'',app:NATIVE?'si':'no'});
     var B=NATIVE&&C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
+})();
+</script>
+<script>
+/* Nave che percorre un itinerario d'esempio nel Mediterraneo occidentale, con sosta in ogni porto */
+(function(){var fig=document.getElementById('medi');if(!fig||!window.fetch)return;
+  var K=16,C=Math.cos(38*Math.PI/180);function P(lon,lat){return [(lon+6.5)*C*K,(46.5-lat)*K]}
+  /* tappe: [nome, lon, lat, porto?]; i punti senza nome servono a restare in mare */
+  var T=[['Genova',8.93,44.41,1],[0,8.6,44.1],[0,7.3,43.45],[0,6.2,42.95],['Marsiglia',5.37,43.3,1],[0,3.4,41.9],['Barcellona',2.18,41.38,1],[0,8.5,38.4],[0,12.6,38.45],['Palermo',13.36,38.13,1],['Civitavecchia',11.79,42.09,1],[0,10.6,42.15],[0,9.9,42.7],[0,10,43.3],['Genova',8.93,44.41,1]];
+  var tappe=[],cur=[];T.forEach(function(t,i){cur.push(P(t[1],t[2]));if(t[3]&&i>0){tappe.push({a:tappe.length?tappe[tappe.length-1].b:T[0][0],b:t[0],p:cur});cur=[P(t[1],t[2])]}});
+  fetch('/mappa-mediterraneo.json').then(function(r){return r.json()}).then(function(M){
+    var ns='http://www.w3.org/2000/svg',porti={};T.forEach(function(t){if(t[3])porti[t[0]]=P(t[1],t[2])});
+    var tutto=tappe.map(function(s){return 'M'+s.p.join('L')}).join('');
+    var lab={Genova:[8,-8],Marsiglia:[-12,-10],Barcellona:[-14,16],Palermo:[8,14],Civitavecchia:[9,4]};
+    var pt=Object.keys(porti).map(function(n){var p=porti[n],l=lab[n]||[8,-6];return '<g class="porto" data-n="'+n+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5"/><text x="'+(p[0]+l[0])+'" y="'+(p[1]+l[1])+'" text-anchor="'+(l[0]<0?'end':'start')+'">'+n+'</text></g>'}).join('');
+    fig.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 '+M.W+' '+M.H+'" role="img" aria-label="Mappa del Mediterraneo occidentale con un itinerario di crociera: Genova, Marsiglia, Barcellona, Palermo, Civitavecchia"><rect width="'+M.W+'" height="'+M.H+'" fill="#0e6f78"/><path class="land" d="'+M.d+'"/><path class="rot" d="'+tutto+'"/><path class="sci"/>'+pt+'<g class="nave" aria-hidden="true"><g class="nv"><path d="M-11 1h22l-4 5h-15z" fill="#fff" stroke="#0a5c63" stroke-width=".8"/><path d="M-8-2h14v3h-14z" fill="#fff" stroke="#0a5c63" stroke-width=".6"/><path d="M-6-5h9v3h-9z" fill="#fff" stroke="#0a5c63" stroke-width=".6"/><path d="M0-8.5h3v3.5h-3z" fill="#ff6b4a"/></g></g></svg>');
+    fig.hidden=false;
+    var svg=fig.querySelector('svg'),sci=svg.querySelector('.sci'),nave=svg.querySelector('.nave'),nv=svg.querySelector('.nv'),cap=document.getElementById('medic');
+    var fermo=matchMedia('(prefers-reduced-motion: reduce)').matches,i=0,giro=document.createElementNS(ns,'path');
+    function porto(n,on){var g=svg.querySelector('.porto[data-n="'+n+'"]');if(g)g.classList.toggle('on',on)}
+    function tappa(){var s=tappe[i],d='M'+s.p.join('L');giro.setAttribute('d',d);sci.setAttribute('d',d);
+      var L=giro.getTotalLength(),dur=Math.max(2500,L*14),t0=null;cap.textContent='In navigazione: '+s.a+' → '+s.b;porto(s.a,false);
+      function mostra(x){var p=giro.getPointAtLength(x),q=giro.getPointAtLength(Math.min(L,x+2));nave.setAttribute('transform','translate('+p.x+' '+p.y+')');nv.setAttribute('transform',q.x<p.x-.01?'scale(-1 1)':'');sci.style.strokeDasharray=x+' '+L}
+      if(fermo){mostra(L);return}
+      function passo(ts){if(t0===null)t0=ts;var f=Math.min(1,(ts-t0)/dur),e=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;mostra(e*L);
+        if(f<1)requestAnimationFrame(passo);else{porto(s.b,true);cap.textContent=(i===tappe.length-1?'Rientro a ':'Scalo a ')+s.b;setTimeout(function(){i=(i+1)%tappe.length;tappa()},1800)}}
+      requestAnimationFrame(passo)}
+    porto(tappe[0].a,true);cap.textContent='Partenza da '+tappe[0].a;setTimeout(tappa,1200);
+  }).catch(function(){});
 })();
 </script>
 </body>
