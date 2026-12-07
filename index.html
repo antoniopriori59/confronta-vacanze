@@ -855,9 +855,6 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   const T=j.TESTI||{};const N6=x=>String(x).replace(/\bsei tour operator/gi,'6 tour operator');for(const k of['titolo','intro','footer'])if(T[k])T[k]=N6(T[k]);if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
   lastWx='';render();meteo();lastMinute();copertura();
 }).catch(()=>{});
-}
-</script>
-<script>
 /* Ricerca con la voce: riconoscimento del browser in italiano; compila i campi e avvia la ricerca */
 (function(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR||(typeof NATIVE!=='undefined'&&NATIVE))return;
@@ -897,6 +894,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
       render();meteo();cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})};
     try{rec.start()}catch(e){m.textContent='Il riconoscimento vocale non è disponibile in questo browser.'}});
 })();
+}
 </script>
 <div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
   <p>Usiamo cookie di statistica (Google Analytics) e di misurazione pubblicitaria (Meta) per capire come viene usato il sito e da quali annunci arrivano i visitatori. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
