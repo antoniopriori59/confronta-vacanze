@@ -652,9 +652,11 @@ function meteo(){
   }).catch(()=>{$('#wsub').textContent='Previsioni momentaneamente non disponibili.'});
 }
 $('#meta').addEventListener('change',meteo);
-/* Statistica della ricerca (solo con consenso): meta, aeroporto, mese, notti, adulti. Una volta per combinazione, dopo che l'utente ha smesso di cambiare i campi */
+/* Statistica della ricerca: conteggio anonimo sul nostro server (meta, aeroporto, mese; senza cookie) e, solo con consenso, Google Analytics. Una volta per combinazione, dopo che l'utente ha smesso di cambiare i campi */
 const QN=q=>({meta:(META[q.meta]||{}).n||q.meta,aeroporto:((APT.find(x=>x.c===q.apt))||{}).n||q.apt});
-let cT,cU='';function cerca(){clearTimeout(cT);cT=setTimeout(()=>{const q=window.__q;if(!q||!window.gtag)return;const k=[q.meta,q.apt,q.data,q.notti,q.adulti].join('|');if(k===cU)return;cU=k;
+function conta(t,a,b,c){try{const d=JSON.stringify({t,a,b,c,app:NATIVE?1:0});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/conta',d)))fetch('/api/conta',{method:'POST',body:d,keepalive:true}).catch(()=>{})}catch(e){}}
+let cT,cU='';function cerca(){clearTimeout(cT);cT=setTimeout(()=>{const q=window.__q;if(!q)return;const k=[q.meta,q.apt,q.data,q.notti,q.adulti].join('|');if(k===cU)return;cU=k;
+  const n=QN(q);conta('ricerca',n.meta,n.aeroporto,(q.data||'').slice(0,7));if(!window.gtag)return;
   gtag('event','ricerca',Object.assign(QN(q),{mese:(q.data||'').slice(0,7),notti:q.notti,adulti:q.adulti,app:NATIVE?'si':'no'}))},1500)}
 $('#f').addEventListener('submit',e=>{e.preventDefault();render();cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 ['#meta','#apt','#data','#notti','#adulti'].forEach(s=>$(s).addEventListener('change',()=>{render();cerca()}));
@@ -692,10 +694,15 @@ if(NATIVE){
   avvMostra();
   $('#t_vend_app').hidden=false;
 }
-/* Link ai tour operator: statistica anonima del clic (solo con consenso) e, nell'app, apertura nel browser interno */
+/* Link ai tour operator: conteggio anonimo del clic (senza cookie), Google Analytics solo con consenso e, nell'app, apertura nel browser interno */
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a)return;let h;try{h=new URL(a.href).hostname}catch(_){return}if(h.endsWith('confrontavacanze.it'))return;
-  const q=window.__q||{};if(window.gtag)gtag('event','apri_tour_operator',Object.assign(q.meta?QN(q):{meta:'',aeroporto:''},{sito:h.replace(/^www\./,''),app:NATIVE?'si':'no'}));
+  const q=window.__q||{};{const n=q.meta?QN(q):{meta:'',aeroporto:''};conta('clic',h.replace(/^www\./,''),n.meta,n.aeroporto)}if(window.gtag)gtag('event','apri_tour_operator',Object.assign(q.meta?QN(q):{meta:'',aeroporto:''},{sito:h.replace(/^www\./,''),app:NATIVE?'si':'no'}));
   const B=NATIVE&&CAP.Plugins&&CAP.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(()=>window.open(a.href,'_blank'))}});
+/* Arrivo sul sito da fuori: conteggio anonimo della provenienza (Facebook, Google, altro sito, diretto o app), senza cookie */
+(()=>{let r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(r.endsWith('confrontavacanze.it'))return;
+  const u=new URLSearchParams(location.search);let p=NATIVE?'app':(u.get('utm_source')||(u.has('fbclid')?'facebook':u.has('gclid')?'google':'')||r.replace(/^(www|m|l|lm)\./,'')||'diretto').toLowerCase();
+  const n=[['facebook','facebook'],['fb.','facebook'],['instagram','instagram'],['google','google'],['bing','bing']].find(([s])=>p.includes(s));if(n)p=n[1];
+  conta('arrivo',p,location.pathname.replace(/^\/$/,'home'),'')})();
 if('serviceWorker' in navigator&&!NATIVE)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 render();meteo();
 fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{

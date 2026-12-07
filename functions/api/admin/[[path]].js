@@ -1,5 +1,6 @@
 import {ensure,json,CHIAVI} from '../../_db.js';
 import {controlla,tabella} from '../../_avvisi.js';
+import {tabConteggi,giornoIt} from '../../_conteggi.js';
 const enc=new TextEncoder();
 async function token(pw){
   const key=await crypto.subtle.importKey('raw',enc.encode(pw),{name:'HMAC',hash:'SHA-256'},false,['sign']);
@@ -50,6 +51,18 @@ export async function onRequest({request,env,params,waitUntil}){
     const r=(await env.DB.prepare("SELECT meta,apt,COUNT(*) AS n FROM avvisi GROUP BY meta,apt ORDER BY n DESC").all()).results;
     const t=(await env.DB.prepare("SELECT COUNT(DISTINCT token) AS c FROM avvisi").first()).c;
     return json({utenti:t,per_meta:r});
+  }
+  if(path==='conteggi' && request.method==='GET'){
+    await tabConteggi(env.DB);
+    const gg=Math.min(Math.max(parseInt(new URL(request.url).searchParams.get('giorni'))||7,1),365);
+    const dal=giornoIt(new Date(Date.now()-(gg-1)*864e5));
+    const q=(s)=>env.DB.prepare(s).bind(dal).all().then(r=>r.results);
+    const [voci,giorni,app]=await Promise.all([
+      q("SELECT tipo,a,b,SUM(n) AS n FROM conteggi WHERE giorno>=? GROUP BY tipo,a,b ORDER BY n DESC LIMIT 1000"),
+      q("SELECT giorno,tipo,SUM(n) AS n FROM conteggi WHERE giorno>=? GROUP BY giorno,tipo ORDER BY giorno"),
+      q("SELECT tipo,app,SUM(n) AS n FROM conteggi WHERE giorno>=? GROUP BY tipo,app")
+    ]);
+    return json({dal,giorni:gg,voci,per_giorno:giorni,app});
   }
   if(path==='avvisi-controlla' && request.method==='POST'){
     return json(await controlla(env));

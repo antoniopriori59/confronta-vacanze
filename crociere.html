@@ -134,10 +134,17 @@ h2{font-size:26px;margin-bottom:6px}
   document.getElementById('cc_no').onclick=function(){set('no');cc.style.display='none';if(window.__ga){location.reload()}};
   document.getElementById('cc_open').onclick=function(e){e.preventDefault();show()};
 })();
-/* Clic sulle compagnie: statistica (solo con consenso) e, nell'app per iPhone, apertura nel browser interno */
+/* Clic sulle compagnie: conteggio anonimo (senza cookie), Google Analytics solo con consenso e, nell'app, apertura nel browser interno */
 (function(){var C=window.Capacitor,NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+  function conta(t,a,b,c){try{var d=JSON.stringify({t:t,a:a,b:b,c:c,app:NATIVE?1:0});if(!(navigator.sendBeacon&&navigator.sendBeacon('/api/conta',d)))fetch('/api/conta',{method:'POST',body:d,keepalive:true}).catch(function(){})}catch(e){}}
+  /* Arrivo sulla pagina da fuori: provenienza anonima */
+  (function(){var r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}if(/(^|\.)confrontavacanze\.it$/.test(r))return;
+    var u=new URLSearchParams(location.search),p=NATIVE?'app':(u.get('utm_source')||(u.has('fbclid')?'facebook':u.has('gclid')?'google':'')||r.replace(/^(www|m|l|lm)\./,'')||'diretto').toLowerCase();
+    [['facebook','facebook'],['fb.','facebook'],['instagram','instagram'],['google','google'],['bing','bing']].some(function(x){if(p.indexOf(x[0])>=0){p=x[1];return true}});
+    conta('arrivo',p,location.pathname,'')})();
   document.addEventListener('click',function(e){var a=e.target.closest('a[href^="http"]');if(!a)return;var h;try{h=new URL(a.href).hostname}catch(_){return}if(/(^|\.)confrontavacanze\.it$/.test(h))return;
     var card=a.closest('.card'),t=card&&card.querySelector('h3'),sez=a.closest('section'),s2=sez&&sez.querySelector('h2');
+    conta('crociera',h.replace(/^www\./,''),t?t.textContent.trim():'',s2?s2.textContent.trim():'');
     if(window.gtag)gtag('event','apri_crociera',{sito:h.replace(/^www\./,''),zona:t?t.textContent.trim():'',tipo:s2?s2.textContent.trim():'',app:NATIVE?'si':'no'});
     var B=NATIVE&&C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
 })();

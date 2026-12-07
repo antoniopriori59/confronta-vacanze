@@ -49,6 +49,7 @@ label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
     <button data-t="pan" class="on">Panoramica</button>
     <button data-t="prz">Prezzi</button>
     <button data-t="dst">Destinazioni</button>
+    <button data-t="sta">Statistiche</button>
     <button data-t="txt">Testi</button>
     <button data-t="imp">Importa / Esporta</button>
   </nav>
@@ -101,6 +102,20 @@ label{font-size:12px;color:var(--mute);display:block;margin-bottom:3px}
       <button class="btn" onclick="aggiungiMeta()">Aggiungi</button>
     </div>
     <div class="card"><h2>Modifica avanzata (tutte le destinazioni)</h2><textarea id="metajson" style="min-height:260px"></textarea><p><button class="btn sec" onclick="salvaJSON('META','metajson')">Salva destinazioni</button></p></div>
+  </section>
+
+  <section id="sta" class="hide">
+    <div class="card">
+      <h2>Statistiche anonime</h2>
+      <div class="row" style="max-width:420px"><div><label>Periodo</label><select id="sgg"><option value="1">Oggi</option><option value="7" selected>Ultimi 7 giorni</option><option value="30">Ultimi 30 giorni</option><option value="90">Ultimi 90 giorni</option></select></div></div>
+      <div class="kpi" id="skpi"></div>
+      <p class="mute">Contate dal nostro server per tutti i visitatori, senza cookie e senza dati personali: arrivi da fuori, ricerche nel comparatore, clic verso tour operator e compagnie di crociera.</p>
+    </div>
+    <div class="card"><h2>Giorno per giorno</h2><table><thead><tr><th>Giorno</th><th>Arrivi</th><th>Ricerche</th><th>Clic tour operator</th><th>Clic crociere</th></tr></thead><tbody id="sgio"></tbody></table></div>
+    <div class="card"><h2>Da dove arrivano</h2><table><thead><tr><th>Provenienza</th><th>Arrivi</th></tr></thead><tbody id="sarr"></tbody></table></div>
+    <div class="card"><h2>Ricerche per meta e aeroporto</h2><table><thead><tr><th>Meta</th><th>Aeroporto</th><th>Ricerche</th></tr></thead><tbody id="sric"></tbody></table></div>
+    <div class="card"><h2>Clic verso i tour operator</h2><table><thead><tr><th>Sito</th><th>Clic</th></tr></thead><tbody id="sclo"></tbody></table><h2 style="margin-top:18px">Clic per meta</h2><table><thead><tr><th>Meta</th><th>Clic</th></tr></thead><tbody id="sclm"></tbody></table></div>
+    <div class="card"><h2>Clic verso le crociere</h2><table><thead><tr><th>Compagnia</th><th>Zona o porto</th><th>Clic</th></tr></thead><tbody id="scro"></tbody></table></div>
   </section>
 
   <section id="txt" class="hide">
@@ -198,7 +213,23 @@ function aggiungiMeta(){
 function esporta(){$('#exp').value=JSON.stringify(S.dati)}
 function importa(){try{const v=JSON.parse($('#impt').value);salva(v,'Importato')}catch(e){avviso('JSON non valido: '+e.message)}}
 async function iniziali(){if(!confirm('Sostituisco i dati salvati con quelli iniziali del sito?'))return;const j=await (await fetch('/seed.json',{cache:'no-store'})).json();j._registro={attivita:'Caricamento iniziale',esito:'ok',nota:'Dati del sito al 28/11/2026'};salva(j,'Dati iniziali caricati')}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['pan','prz','dst','txt','imp'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t))});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['pan','prz','dst','sta','txt','imp'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.t));if(b.dataset.t==='sta')statistiche()});
+async function statistiche(){
+  let R;try{R=await api('conteggi?giorni='+$('#sgg').value)}catch(e){if(e.message!=='accesso')avviso('Errore: '+e.message);return}
+  const V=R.voci,tot=t=>V.filter(v=>v.tipo===t).reduce((s,v)=>s+v.n,0);
+  const somma=(t,f)=>{const m={};for(const v of V)if(v.tipo===t){const k=f(v);m[k]=(m[k]||0)+v.n}return Object.entries(m).sort((x,y)=>y[1]-x[1])};
+  const righe=(l,c)=>l.length?l.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${c}" class="mute">Ancora nessun dato in questo periodo.</td></tr>`;
+  const inApp=R.app.filter(x=>x.app).reduce((s,x)=>s+x.n,0),tutti=R.app.reduce((s,x)=>s+x.n,0);
+  $('#skpi').innerHTML=`<div>Arrivi<b>${tot('arrivo')}</b></div><div>Ricerche<b>${tot('ricerca')}</b></div><div>Clic tour operator<b>${tot('clic')}</b></div><div>Clic crociere<b>${tot('crociera')}</b></div><div>Dall'app<b>${tutti?Math.round(inApp*100/tutti):0}%</b><span class="mute">delle azioni</span></div>`;
+  const G={};for(const g of R.per_giorno){(G[g.giorno]=G[g.giorno]||{})[g.tipo]=g.n}
+  $('#sgio').innerHTML=righe(Object.keys(G).sort().reverse().map(g=>[g.split('-').reverse().join('/'),G[g].arrivo||0,G[g].ricerca||0,G[g].clic||0,G[g].crociera||0]),5);
+  $('#sarr').innerHTML=righe(somma('arrivo',v=>v.a),2);
+  $('#sric').innerHTML=righe(V.filter(v=>v.tipo==='ricerca').slice(0,30).map(v=>[v.a,v.b,v.n]),3);
+  $('#sclo').innerHTML=righe(somma('clic',v=>v.a),2);
+  $('#sclm').innerHTML=righe(somma('clic',v=>v.b||'(nessuna meta scelta)'),2);
+  $('#scro').innerHTML=righe(V.filter(v=>v.tipo==='crociera').slice(0,30).map(v=>[v.a,v.b,v.n]),3);
+}
+$('#sgg').addEventListener('change',statistiche);
 carica();
 </script>
 </body>
