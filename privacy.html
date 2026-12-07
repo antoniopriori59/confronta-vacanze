@@ -35,20 +35,22 @@ button{border:0;border-radius:9px;padding:10px 16px;font:700 14px Inter,sans-ser
 <tr><td>Cloudflare (hosting)</td><td>Erogazione e sicurezza del sito; può impostare cookie tecnici anti-abuso</td><td>Sempre (tecnico)</td></tr>
 <tr><td>Cloudflare Web Analytics (Cloudflare Inc.)</td><td>Conteggio anonimo delle visite (pagine viste, provenienza, dispositivo) senza cookie e senza identificare chi visita il sito</td><td>Sempre (statistica anonima, senza cookie)</td></tr>
 <tr><td>Conteggio interno (titolare, su Cloudflare)</td><td>Totali giornalieri anonimi di arrivi sul sito (solo la provenienza, es. Facebook o Google), ricerche (meta, aeroporto, mese) e clic verso tour operator e compagnie di crociera. Non usa cookie e non salva indirizzo IP né alcun codice che identifichi chi visita il sito</td><td>Sempre (statistica anonima, senza cookie)</td></tr>
+<tr><td>Pixel di Meta (Meta Platforms Ireland Ltd)</td><td>Misurare quante persone arrivano sul sito dagli annunci di Confronta Vacanze su Facebook e Instagram e migliorare la loro distribuzione</td><td>Solo se clicchi "Accetta" nel banner</td></tr>
 <tr><td>Google Analytics 4 (Google Ireland Ltd)</td><td>Statistiche anonime sulle visite: pagine viste, provenienza geografica approssimativa, dispositivo</td><td>Solo se clicchi "Accetta" nel banner</td></tr>
 </table>
 <p>Il meteo e la scheda "Prima di partire" sono caricati da servizi del titolare su Cloudflare, con dati pubblici di MET Norway e del Ministero degli Affari Esteri (Viaggiare Sicuri); non impostano cookie di profilazione.</p>
 <p>Google Analytics è configurato con anonimizzazione dell'indirizzo IP. I dati possono essere trattati anche fuori dall'Unione Europea da Google, sulla base dell'EU-US Data Privacy Framework e delle clausole contrattuali standard. Durata dei dati in Google Analytics: 14 mesi.</p>
+<p>Il pixel di Meta imposta cookie di Meta (ad esempio _fbp) per collegare le visite agli annunci. I dati possono essere trattati anche fuori dall'Unione Europea da Meta, sulla base dell'EU-US Data Privacy Framework e delle clausole contrattuali standard. Puoi gestire le inserzioni che vedi dalle impostazioni del tuo account Facebook o Instagram.</p>
 
 <h2>Come cambiare la tua scelta</h2>
-<p>Puoi accettare o rifiutare i cookie di statistica in qualsiasi momento: <button id="pref">Apri preferenze cookie</button></p>
+<p>Puoi accettare o rifiutare i cookie di statistica e di misurazione pubblicitaria in qualsiasi momento: <button id="pref">Apri preferenze cookie</button></p>
 <p>Il rifiuto non limita l'uso del sito.</p>
 
 <h2>I tuoi diritti</h2>
 <p>In base al Regolamento UE 2016/679 (GDPR) puoi chiedere accesso, rettifica, cancellazione, limitazione e opposizione al trattamento, e puoi presentare reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it).</p>
 </main>
 <script>
-document.getElementById('pref').onclick=function(){try{localStorage.removeItem('cv_consenso')}catch(e){}location.href='/'};
+document.getElementById('pref').onclick=function(){try{localStorage.removeItem('cv_consenso2')}catch(e){}location.href='/'};
 </script>
 </body>
 </html>
