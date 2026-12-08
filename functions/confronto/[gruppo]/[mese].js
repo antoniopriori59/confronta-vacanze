@@ -5,7 +5,7 @@ import {paginaLeggera,faqLd} from '../../_leggera.js';
 const am=x=>(/^a/.test(x)?'ad ':'a ')+x;
 const n1=v=>String(v).replace('.',',');
 const elenco=(a,c=' o ')=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+c+a[a.length-1];
-const STILE=`<style>.conf .tw{overflow-x:auto;margin:10px 0 6px}.conf table{border-collapse:collapse;min-width:100%;font-size:15px}.conf th,.conf td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}.conf thead th{font-size:16px;color:var(--ink)}.conf tbody th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}.conf td a{color:var(--lag);font-weight:600}.conf .ml{line-height:1.9}.conf .ml a{color:var(--lag);font-weight:600}.conf .ml span{font-weight:800;text-decoration:underline}@media(max-width:600px){.conf table{font-size:13.5px}.conf th,.conf td{padding:8px 5px}}</style>`;
+const STILE=`<style>.conf .tw{overflow-x:auto;margin:10px 0 6px}.conf table{border-collapse:collapse;min-width:100%;font-size:15px}.conf th,.conf td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}.conf thead th{font-size:16px;color:var(--ink)}.conf tbody th{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}.conf td a{color:var(--lag);font-weight:600}.conf .ml{line-height:1.9}.conf .ml a{color:var(--lag);font-weight:600}.conf .ml span{font-weight:800;text-decoration:underline}.conf .cc2{display:none}.conf .cm{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);margin:0 0 10px}.conf .cm h3{margin:0 0 6px;font-size:19px}.conf .cm p{margin:0 0 4px;font-size:15px}.conf .cm a{color:var(--lag);font-weight:600}@media(max-width:600px){.conf .tw{display:none}.conf .cc2{display:block}}</style>`;
 export async function onRequestGet({request,env,params}){
   const g=GRUPPI[params.gruppo],mese=String(params.mese||''),mi=MESI.indexOf(mese);
   if(!g||mi<0) return Response.redirect(new URL('/',request.url).toString(),302);
@@ -29,6 +29,7 @@ export async function onRequestGet({request,env,params}){
     ['Proposte',x=>[...x.apt.map(a=>`<a href="/vacanze/${x.sd}/${mese}-da-${a}">da ${APTS[a].cit}</a>`),`<a href="/vacanze/${x.sd}/guida">guida</a>`].join('<br>')]
   ];
   let b=`${STILE}<section class="band conf" id="confronto"><div class="wrap"><h2>${esc(g.n)} ${am(mese)}: le mete a confronto</h2><div class="tw"><table><thead><tr><th></th>${mete.map(x=>`<th>${esc(x.m.n)}</th>`).join('')}</tr></thead><tbody>${righe.map(([t,f])=>`<tr><th>${t}</th>${mete.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  b+=`<div class="cc2">${mete.map(x=>`<div class="cm"><h3>${esc(x.m.n)}</h3>${righe.map(([t,f])=>t==='Proposte'?`<p>${f(x).replace(/<br>/g,' · ')}</p>`:`<p><b>${t}:</b> ${f(x)}</p>`).join('')}</div>`).join('')}</div>`;
   b+=`<p class="ril">Valori medi indicativi del mese. Documenti per i cittadini italiani: verifica sempre su viaggiaresicuri.it prima di partire.</p>`;
   b+=`<h2>Gli altri mesi</h2><p class="ml">${MESI.map(x=>x===mese?`<span aria-current="page">${x}</span>`:`<a href="/confronto/${params.gruppo}/${x}">${x}</a>`).join(' · ')}</p>`;
   const altri=Object.entries(GRUPPI).filter(([s])=>s!==params.gruppo);

@@ -40,7 +40,7 @@ h2{font-size:26px;margin-bottom:6px}
 .mute{color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.card h3{font-size:19px}
+.card h3{font-size:19px}.card h3 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 .card{scroll-margin-top:24px}
 .nuova{font-size:13px;color:var(--mute);margin:10px 0 0}
 .card p{margin:0;color:var(--mute);font-size:14px}
@@ -129,15 +129,15 @@ h2{font-size:26px;margin-bottom:6px}
     <h2>Per porto di partenza</h2>
     <p class="mute">Le crociere che partono dai porti italiani: si arriva in auto o in treno, senza volo.</p><p class="nuova">↗ I siti di Costa e MSC si aprono a parte: Confronta Vacanze resta aperto e ci torni quando vuoi.</p>
     <div class="grid">
-      <div class="card" id="genova"><h3>Genova</h3><div class="btns"><a href="https://www.costacrociere.it/porti/genova.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=GOA" target="_blank" rel="noopener">MSC</a></div></div>
-      <div class="card" id="savona"><h3>Savona</h3><div class="btns"><a href="https://www.costacrociere.it/porti/savona.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card" id="civitavecchia"><h3>Civitavecchia (Roma)</h3><div class="btns"><a href="https://www.costacrociere.it/porti/civitavecchia.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=CVV" target="_blank" rel="noopener">MSC</a></div></div>
-      <div class="card" id="napoli"><h3>Napoli</h3><div class="btns"><a href="https://www.costacrociere.it/porti/napoli.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=NAP" target="_blank" rel="noopener">MSC</a></div></div>
-      <div class="card" id="bari"><h3>Bari</h3><div class="btns"><a href="https://www.costacrociere.it/porti/bari.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=BRI" target="_blank" rel="noopener">MSC</a></div></div>
-      <div class="card" id="palermo"><h3>Palermo</h3><div class="btns"><a href="https://www.costacrociere.it/porti/palermo.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=PMO" target="_blank" rel="noopener">MSC</a></div></div>
-      <div class="card" id="trieste"><h3>Trieste</h3><div class="btns"><a href="https://www.costacrociere.it/porti/trieste.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=TRS" target="_blank" rel="noopener">MSC</a></div></div>
-      <div class="card" id="venezia"><h3>Venezia</h3><div class="btns"><a href="https://www.costacrociere.it/porti/venezia.html" target="_blank" rel="noopener">Costa</a></div></div>
-      <div class="card" id="la-spezia"><h3>La Spezia</h3><div class="btns"><a href="https://www.costacrociere.it/porti/la-spezia.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="genova"><h3><a href="/crociere/da-genova">Genova</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/genova.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=GOA" target="_blank" rel="noopener">MSC</a></div></div>
+      <div class="card" id="savona"><h3><a href="/crociere/da-savona">Savona</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/savona.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="civitavecchia"><h3><a href="/crociere/da-civitavecchia">Civitavecchia (Roma)</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/civitavecchia.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=CVV" target="_blank" rel="noopener">MSC</a></div></div>
+      <div class="card" id="napoli"><h3><a href="/crociere/da-napoli">Napoli</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/napoli.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=NAP" target="_blank" rel="noopener">MSC</a></div></div>
+      <div class="card" id="bari"><h3><a href="/crociere/da-bari">Bari</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/bari.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=BRI" target="_blank" rel="noopener">MSC</a></div></div>
+      <div class="card" id="palermo"><h3><a href="/crociere/da-palermo">Palermo</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/palermo.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=PMO" target="_blank" rel="noopener">MSC</a></div></div>
+      <div class="card" id="trieste"><h3><a href="/crociere/da-trieste">Trieste</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/trieste.html" target="_blank" rel="noopener">Costa</a><a href="https://www.msccrociere.it/search?embkPort=TRS" target="_blank" rel="noopener">MSC</a></div></div>
+      <div class="card" id="venezia"><h3><a href="/crociere/da-venezia">Venezia</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/venezia.html" target="_blank" rel="noopener">Costa</a></div></div>
+      <div class="card" id="la-spezia"><h3><a href="/crociere/da-la-spezia">La Spezia</a></h3><div class="btns"><a href="https://www.costacrociere.it/porti/la-spezia.html" target="_blank" rel="noopener">Costa</a></div></div>
     </div>
   </div>
 </section>
@@ -146,6 +146,7 @@ h2{font-size:26px;margin-bottom:6px}
 <footer class="band foot">
   <div class="wrap">
     <p>Confronta Vacanze è un servizio indipendente e non vende crociere: la prenotazione avviene sul sito della compagnia o presso le agenzie di viaggio. Costa Crociere e MSC Crociere sono marchi dei rispettivi titolari; Confronta Vacanze non è affiliato a nessuna delle due. Date, itinerari e prezzi sono quelli pubblicati dalle compagnie al momento della ricerca.</p>
+    <p>Crociere mese per mese: <a href="/crociere/gennaio">gennaio</a> · <a href="/crociere/febbraio">febbraio</a> · <a href="/crociere/marzo">marzo</a> · <a href="/crociere/aprile">aprile</a> · <a href="/crociere/maggio">maggio</a> · <a href="/crociere/giugno">giugno</a> · <a href="/crociere/luglio">luglio</a> · <a href="/crociere/agosto">agosto</a> · <a href="/crociere/settembre">settembre</a> · <a href="/crociere/ottobre">ottobre</a> · <a href="/crociere/novembre">novembre</a> · <a href="/crociere/dicembre">dicembre</a></p>
     <p><a href="/">Vacanze: le proposte di 6 tour operator</a> · <a href="/privacy">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
 </footer>
