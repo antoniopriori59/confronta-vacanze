@@ -1,7 +1,7 @@
 import {slug,leggi,esc,MESI,APTS,combinazioni} from '../_meta.js';
 import {EXTRA} from '../_guida.js';
-class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
-class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
+import {paginaLeggera,faqLd} from '../_leggera.js';
+import {GRUPPI} from '../_gruppi.js';
 const am=x=>(/^a/.test(x)?'ad ':'a ')+x;
 const n1=v=>String(v).replace('.',',');
 const elenco=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
@@ -24,25 +24,8 @@ export async function onRequestGet({request,env,params}){
   let b=`${STILE}<section class="band caldo" id="caldo"><div class="wrap">`;
   for(const [t,f] of gruppi){const l=mete.filter(f);if(l.length)b+=`<h2>${t}</h2><div class="cg">${l.map(scheda).join('')}</div>`}
   b+=`<p class="ril">Aria: temperatura massima media del mese. Mare: temperatura media del mese. Valori indicativi.</p>`;
+  b+=`<h2>Le mete vicine a confronto</h2><p class="ml">${Object.entries(GRUPPI).map(([g,o])=>`<a href="/confronto/${g}/${mese}">${esc(o.n)}</a>`).join(' · ')}</p>`;
   b+=`<h2>Gli altri mesi</h2><p class="ml">${MESI.map(x=>x===mese?`<span aria-current="page">${x}</span>`:`<a href="/dove-andare/${x}">${x}</a>`).join(' · ')}</p></div></section>`;
   const faq=[{q:`Dove fa caldo ${am(mese)}?`,a:caldi.length?`Tra le mete di mare con volo da Milano e Roma, ${am(mese)} superano i 28 °C di massima: ${elenco(caldi)}.`:`${am(mese).charAt(0).toUpperCase()+am(mese).slice(1)} nessuna delle mete di Confronta Vacanze supera i 28 °C di massima.`}];
-  const base=await env.ASSETS.fetch(new URL('/',request.url));
-  const via=['nav.modi','#f','#voce','#copert','#hmap','body > div.trust','body > section','body > main','body > script','header script'];
-  let rw=new HTMLRewriter()
-    .on('title',new Testo(titolo))
-    .on('meta[name="description"]',new Attr('content',desc))
-    .on('link[rel="canonical"]',new Attr('href',url))
-    .on('meta[property="og:url"]',new Attr('content',url))
-    .on('meta[property="og:title"]',new Attr('content',titolo))
-    .on('meta[property="og:image:alt"]',new Attr('content',titolo))
-    .on('meta[property="og:description"]',new Attr('content',desc))
-    .on('#t_tit',new Testo(h1))
-    .on('#t_intro',new Testo(intro))
-    .on('#backhome',{element(e){e.removeAttribute('hidden')}})
-    .on('header.hero',{element(e){e.after(b,{html:true})}})
-    .on('head',{element(e){e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(q=>({'@type':'Question',name:q.q,acceptedAnswer:{'@type':'Answer',text:q.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}});
-  for(const s of via) rw=rw.on(s,{element(e){if(e.tagName==='script'&&e.getAttribute('id')==='consenso')return;e.remove()}});
-  const out=rw.transform(base);
-  const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');
-  return new Response(out.body,{status:200,headers:h});
+  return paginaLeggera({request,env,titolo,desc,url,h1,intro,blocco:b,jsonld:faqLd(faq)});
 }
