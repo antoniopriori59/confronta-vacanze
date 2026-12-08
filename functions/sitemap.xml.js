@@ -4,7 +4,7 @@ export async function onRequestGet({env}){
   const {agg}=await leggi(env,'PREZZI');
   const {v:CAL}=await leggi(env,'CAL'),{v:CALM}=await leggi(env,'CALM');
   const lm=(agg||new Date().toISOString()).slice(0,10);
-  const u=['https://confrontavacanze.it/','https://confrontavacanze.it/crociere',...Object.values(META||{}).map(m=>'https://confrontavacanze.it/vacanze/'+slug(m.n)),...combinazioni(META,CAL,CALM).flatMap(({m,a})=>MESI.map(x=>`https://confrontavacanze.it/vacanze/${slug(m.n)}/${x}-da-${a}`))];
+  const u=['https://confrontavacanze.it/','https://confrontavacanze.it/crociere',...Object.values(META||{}).flatMap(m=>['https://confrontavacanze.it/vacanze/'+slug(m.n),'https://confrontavacanze.it/vacanze/'+slug(m.n)+'/guida']),...combinazioni(META,CAL,CALM).flatMap(({m,a})=>MESI.map(x=>`https://confrontavacanze.it/vacanze/${slug(m.n)}/${x}-da-${a}`))];
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+u.map(x=>`  <url><loc>${esc(x)}</loc><lastmod>${lm}</lastmod></url>`).join('\n')+'\n</urlset>\n';
   return new Response(xml,{headers:{'content-type':'application/xml; charset=utf-8','cache-control':'public, max-age=3600'}});
 }
