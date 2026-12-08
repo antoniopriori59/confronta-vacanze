@@ -13,7 +13,10 @@ workflows:
         distribution_type: app_store
         bundle_identifier: it.confrontavacanze.app
       node: 20
-      xcode: latest
+      # Xcode 26 (SDK iOS 26), non "latest" (Xcode 27): Capacitor 7 non usa il ciclo di vita
+      # a scene (UIScene) che le app compilate con l'SDK iOS 27 devono avere su iOS 27,
+      # altrimenti si chiudono all'avvio (rifiuto Apple 2.1 del 08/12/2026). Apple accetta Xcode 26.
+      xcode: 26.6
       cocoapods: default
     scripts:
       - name: Installa le dipendenze
