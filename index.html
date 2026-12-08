@@ -475,6 +475,7 @@ html.casa.annuncio .brand{padding-bottom:28px}
     <p id="dlist"></p>
     <p>Documenti per cittadini italiani: verifica sempre su viaggiaresicuri.it prima della partenza.</p>
     <p style="font-size:12px;opacity:.75">Foto: Unsplash.</p>
+    <p class="caldo-mesi">Dove andare al caldo: <a href="/dove-andare/gennaio">gennaio</a> · <a href="/dove-andare/febbraio">febbraio</a> · <a href="/dove-andare/marzo">marzo</a> · <a href="/dove-andare/aprile">aprile</a> · <a href="/dove-andare/maggio">maggio</a> · <a href="/dove-andare/giugno">giugno</a> · <a href="/dove-andare/luglio">luglio</a> · <a href="/dove-andare/agosto">agosto</a> · <a href="/dove-andare/settembre">settembre</a> · <a href="/dove-andare/ottobre">ottobre</a> · <a href="/dove-andare/novembre">novembre</a> · <a href="/dove-andare/dicembre">dicembre</a></p>
     <p><a href="/crociere">Crociere</a> · <a href="/privacy">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
 </footer>
@@ -911,7 +912,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   <p>Usiamo cookie di statistica (Google Analytics) e di misurazione pubblicitaria (Meta) per capire come viene usato il sito e da quali annunci arrivano i visitatori. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
   <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
 </div>
-<script>
+<script id="consenso">
 (function(){
   var ID='G-0EK305BG4T',K='cv_consenso2',cc=document.getElementById('cc');
   function get(){try{return localStorage.getItem(K)}catch(e){return null}}

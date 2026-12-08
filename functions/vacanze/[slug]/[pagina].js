@@ -54,7 +54,7 @@ export async function onRequestGet({request,env,params}){
   if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).</p>`;
   const f=[];if(m.volo)f.push(`<li><b>Volo:</b> ${esc(m.volo)}</li>`);if(m.fuso)f.push(`<li><b>Fuso orario rispetto all'Italia:</b> ${esc(m.fuso)}</li>`);if(m.doc)f.push(`<li><b>Documenti per i cittadini italiani:</b> ${esc(m.doc)}. Prima di partire verifica sempre su viaggiaresicuri.it.</li>`);
   if(f.length) b+=`<h3 class="csub">🧳 Informazioni utili</h3><ul class="facts2">${f.join('')}</ul>`;
-  b+=linkMesi(sd,m,ok,mese+'-'+a)+`<p class="mlink"><a href="/vacanze/${sd}">Tutte le informazioni su ${esc(m.n)}</a></p></div></section>`;
+  b+=`<p class="mlink"><a href="/dove-andare/${mese}">Dove andare al caldo ${am(mese)}: tutte le mete con le temperature</a></p>`+linkMesi(sd,m,ok,mese+'-'+a)+`<p class="mlink"><a href="/vacanze/${sd}">Tutte le informazioni su ${esc(m.n)}</a></p></div></section>`;
   // data di partenza preimpostata: la prima domenica del mese, se rientra nei prossimi 3 mesi
   let dt=new Date(Date.UTC(anno,mi,1));while(dt.getUTCDay()!==0)dt.setUTCDate(dt.getUTCDate()+1);
   const t0=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth(),oggi.getUTCDate()+1)),max=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+3,oggi.getUTCDate()));
