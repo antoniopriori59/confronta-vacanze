@@ -1,4 +1,4 @@
-import {slug,leggi,esc,faqDati,pa} from '../_meta.js';
+import {slug,leggi,esc,faqDati,pa,linkMesi,combinazioni,STILE_MESI} from '../_meta.js';
 class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
 class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
 export async function onRequestGet({request,env,params}){
@@ -7,6 +7,10 @@ export async function onRequestGet({request,env,params}){
   const hit=voci.find(([k,m])=>slug(m.n)===params.slug);
   if(!hit) return Response.redirect(new URL('/',request.url).toString(),302);
   const [key,m]=hit;
+  const [{v:CAL},{v:CALM}]=await Promise.all([leggi(env,'CAL'),leggi(env,'CALM')]);
+  const ok=combinazioni({[key]:m},CAL,CALM).map(x=>x.a);
+  const lm=linkMesi(params.slug,m,ok,'');
+  const blocco=lm?`${STILE_MESI}<section class="band mmese" id="mese"><div class="wrap">${lm}</div></section>`:'';
   const url='https://confrontavacanze.it/vacanze/'+params.slug;
   const titolo=`Vacanze ${m.n}: le proposte di 6 tour operator | Confronta Vacanze`;
   const desc=`Vacanze ${pa(m.n)}: le proposte di 6 tour operator in un'unica ricerca, con il clima mese per mese, il meteo e i documenti.`;
@@ -23,6 +27,7 @@ export async function onRequestGet({request,env,params}){
     .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+params.slug+'.png?v=3'))
     .on('#t_tit',new Testo(`Vacanze ${pa(m.n)}: le proposte di 6 tour operator`))
     .on('#t_intro',new Testo(intro))
+    .on('main.band',{element(e){if(blocco)e.after(blocco,{html:true})}})
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)}</script>`,{html:true});const f=faqDati(m);if(f.length)e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:f.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
     .transform(base);
   const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');

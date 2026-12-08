@@ -1,0 +1,68 @@
+import {slug,leggi,esc,pa,MESI,APTS,linkMesi,combinazioni,STILE_MESI} from '../../_meta.js';
+class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
+class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
+const eur=p=>{const [i,d]=(Number.isInteger(p)?String(p):p.toFixed(2)).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'')+'\u00a0€'};
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const am=x=>(/^a/.test(x)?'ad ':'a ')+x;
+const pad=n=>String(n).padStart(2,'0');
+export async function onRequestGet({request,env,params}){
+  const home=()=>Response.redirect(new URL('/',request.url).toString(),302);
+  const mt=/^([a-z]+)-da-(milano|roma)$/.exec(params.pagina||'');
+  const mi=mt?MESI.indexOf(mt[1]):-1;
+  if(mi<0) return home();
+  const a=mt[2],A=APTS[a];
+  const [{v:META},{v:CAL},{v:CALM},{v:RIL}]=await Promise.all(['META','CAL','CALM','RIL'].map(k=>leggi(env,k)));
+  const hit=Object.entries(META||{}).find(([k,m])=>slug(m.n)===params.slug);
+  if(!hit) return home();
+  const [key,m]=hit,sd=params.slug;
+  const ok=combinazioni({[key]:m},CAL,CALM).map(x=>x.a);
+  if(!ok.includes(a)) return Response.redirect(new URL('/vacanze/'+sd,request.url).toString(),302);
+  const mese=MESI[mi],oggi=new Date(),anno=oggi.getUTCFullYear()+(mi<oggi.getUTCMonth()?1:0),ym=`${anno}-${pad(mi+1)}`;
+  // un esempio per tour operator: la prima partenza disponibile del mese
+  const sett=((CAL||{})[key]||{})[A.c]||{},prop={};
+  for(const w of Object.keys(sett).sort()) if(w.slice(0,7)===ym) for(const [op,x] of Object.entries(sett[w]||{})) if(x&&x.p&&!prop[op]) prop[op]=x;
+  const mm=(((CALM||{})[key]||{})[A.c]||{})[ym]||{};
+  for(const [op,x] of Object.entries(mm)) if(x&&x.p&&!prop[op]) prop[op]=x;
+  const ops=Object.keys(prop).sort((x,y)=>x.localeCompare(y,'it'));
+  const titolo=`${m.n} ${am(mese)} da ${A.cit}: le proposte di 6 tour operator | Confronta Vacanze`;
+  const h1=`${m.n} ${am(mese)} da ${A.cit}`;
+  const desc=`Vacanze ${pa(m.n)} ${am(mese)} con volo da ${A.n}: le proposte di 6 tour operator in un'unica ricerca, con il clima di ${mese}, il volo e i documenti.`;
+  const intro=`Le proposte di 6 tour operator per ${m.n} ${am(mese)}, con volo da ${A.n}: scegli data, notti e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Più sotto trovi un esempio per ogni tour operator, il clima di ${mese} e le informazioni utili.`;
+  const url=`https://confrontavacanze.it/vacanze/${sd}/${mese}-da-${a}`;
+  const tm=Array.isArray(m.tm)?m.tm:null,prec=MESI[(mi+11)%12],succ=MESI[(mi+1)%12];
+  const cond=((RIL&&RIL.cond)||'2 adulti, 7 notti, prezzo totale').replace(/volo da [^,]+/,'volo da '+A.n);
+  const quando=new Date(Date.UTC(anno,mi-3,1)),dalMese=MESI[quando.getUTCMonth()];
+  let b=`${STILE_MESI}<section class="band mmese" id="mese"><div class="wrap"><h2>${esc(cap(m.n))} ${am(mese)} da ${esc(A.n)}</h2>`;
+  if(ops.length){
+    b+=`<h3 class="csub">🏝️ Un esempio per ogni tour operator</h3><ul class="prop">${ops.map(op=>{const x=prop[op];return `<li><b>${esc(op)}</b>${esc(x.h||'')}<br>${x.d?esc(x.d)+' · ':''}da ${eur(x.p)}</li>`}).join('')}</ul><p class="ril">Prezzi rilevati${RIL&&RIL.data?' il '+esc(RIL.data):''} sui siti dei tour operator: ${esc(cond)}. Per ogni tour operator è indicata la prima partenza del mese: per le altre date e gli altri alberghi usa la ricerca qui sopra.</p>`;
+  }else{
+    b+=`<p>Le proposte per ${mese} vengono pubblicate circa 3 mesi prima della partenza: le trovi qui a partire da ${dalMese}. Intanto puoi leggere il clima e le informazioni utili.</p>`;
+  }
+  b+=`<h3 class="csub">🌡️ Il clima ${am(mese)}</h3>`;
+  if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).</p>`;
+  const f=[];if(m.volo)f.push(`<li><b>Volo:</b> ${esc(m.volo)}</li>`);if(m.fuso)f.push(`<li><b>Fuso orario rispetto all'Italia:</b> ${esc(m.fuso)}</li>`);if(m.doc)f.push(`<li><b>Documenti per i cittadini italiani:</b> ${esc(m.doc)}. Prima di partire verifica sempre su viaggiaresicuri.it.</li>`);
+  if(f.length) b+=`<h3 class="csub">🧳 Informazioni utili</h3><ul class="facts2">${f.join('')}</ul>`;
+  b+=linkMesi(sd,m,ok,mese+'-'+a)+`<p class="mlink"><a href="/vacanze/${sd}">Tutte le informazioni su ${esc(m.n)}</a></p></div></section>`;
+  // data di partenza preimpostata: la prima domenica del mese, se rientra nei prossimi 3 mesi
+  let dt=new Date(Date.UTC(anno,mi,1));while(dt.getUTCDay()!==0)dt.setUTCDate(dt.getUTCDate()+1);
+  const t0=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth(),oggi.getUTCDate()+1)),max=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+3,oggi.getUTCDate()));
+  if(dt<t0){dt=new Date(t0);while(dt.getUTCDay()!==0)dt.setUTCDate(dt.getUTCDate()+1);if(dt.getUTCMonth()!==mi)dt=null}
+  const data=dt&&dt<=max?dt.toISOString().slice(0,10):'';
+  const base=await env.ASSETS.fetch(new URL('/',request.url));
+  const out=new HTMLRewriter()
+    .on('title',new Testo(titolo))
+    .on('meta[name="description"]',new Attr('content',desc))
+    .on('link[rel="canonical"]',new Attr('href',url))
+    .on('meta[property="og:url"]',new Attr('content',url))
+    .on('meta[property="og:title"]',new Attr('content',titolo))
+    .on('meta[property="og:image:alt"]',new Attr('content',titolo))
+    .on('meta[property="og:description"]',new Attr('content',desc))
+    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+sd+'.png?v=3'))
+    .on('#t_tit',new Testo(h1+': le proposte di 6 tour operator'))
+    .on('#t_intro',new Testo(intro))
+    .on('main.band',{element(e){e.after(b,{html:true})}})
+    .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)};window.CV_APT=${JSON.stringify(A.c)};window.CV_DATA=${JSON.stringify(data)}</script>`,{html:true});e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Confronta Vacanze',item:'https://confrontavacanze.it/'},{'@type':'ListItem',position:2,name:m.n,item:'https://confrontavacanze.it/vacanze/'+sd},{'@type':'ListItem',position:3,name:`${cap(mese)} da ${A.cit}`,item:url}]}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
+    .transform(base);
+  const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');
+  return new Response(out.body,{status:200,headers:h});
+}
