@@ -20,9 +20,11 @@ export async function onRequestGet({request,env,params}){
   const mese=MESI[mi],oggi=new Date(),anno=oggi.getUTCFullYear()+(mi<oggi.getUTCMonth()?1:0),ym=`${anno}-${pad(mi+1)}`;
   // un esempio per tour operator: la prima partenza disponibile del mese
   const sett=((CAL||{})[key]||{})[A.c]||{},prop={};
-  for(const w of Object.keys(sett).sort()) if(w.slice(0,7)===ym) for(const [op,x] of Object.entries(sett[w]||{})) if(x&&x.p&&!prop[op]) prop[op]=x;
+  const nelMese=x=>{const t=String(x.d||'').toLowerCase().match(new RegExp(MESI.join('|')));return !t||t[0]===mese};
+  const prev=`${mi===0?anno-1:anno}-${pad(mi===0?12:mi)}`;
+  for(const w of Object.keys(sett).sort()) if(w.slice(0,7)===ym||w.slice(0,7)===prev) for(const [op,x] of Object.entries(sett[w]||{})) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
   const mm=(((CALM||{})[key]||{})[A.c]||{})[ym]||{};
-  for(const [op,x] of Object.entries(mm)) if(x&&x.p&&!prop[op]) prop[op]=x;
+  for(const [op,x] of Object.entries(mm)) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
   const ops=Object.keys(prop).sort((x,y)=>x.localeCompare(y,'it'));
   const titolo=`${m.n} ${am(mese)} da ${A.cit}: le proposte di 6 tour operator | Confronta Vacanze`;
   const h1=`${m.n} ${am(mese)} da ${A.cit}`;
