@@ -18,8 +18,8 @@ export async function onRequestGet({request,env,params}){
   const caldi=mete.filter(gruppi[0][1]).map(x=>x.m.n);
   const titolo=`Dove andare al caldo ${am(mese)}: mete di mare e temperature | Confronta Vacanze`;
   const h1=`Dove andare al caldo ${am(mese)}`;
-  const intro=`Le mete di mare di Confronta Vacanze, con volo da Milano e Roma, e le loro temperature ${am(mese)}: aria e mare. Scegli in base al caldo che cerchi e alla durata del volo, poi guarda le proposte di 6 tour operator.`;
-  const desc=`Dove andare al caldo ${am(mese)}: le temperature dell'aria e del mare di ${mete.length} mete di mare con volo da Milano e Roma, la durata del volo e le proposte di 6 tour operator.`;
+  const intro=`Le mete di mare di Confronta Vacanze, con volo da Milano e Roma, e le loro temperature ${am(mese)}: aria e mare. Scegli in base al caldo che cerchi e alla durata del volo, poi guarda le proposte di 8 tour operator.`;
+  const desc=`Dove andare al caldo ${am(mese)}: le temperature dell'aria e del mare di ${mete.length} mete di mare con volo da Milano e Roma, la durata del volo e le proposte di 8 tour operator.`;
   const url=`https://confrontavacanze.it/dove-andare/${mese}`;
   let b=`${STILE}<section class="band caldo" id="caldo"><div class="wrap">`;
   for(const [t,f] of gruppi){const l=mete.filter(f);if(l.length)b+=`<h2>${t}</h2><div class="cg">${l.map(scheda).join('')}</div>`}

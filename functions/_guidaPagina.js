@@ -13,7 +13,7 @@ export async function paginaGuida({request,env,key,m,sd,CAL,CALM}){
   const titolo=`${m.n}: quando andare, temperatura del mare, documenti e fuso orario | Confronta Vacanze`;
   const desc=`Quando andare ${pa(m.n)}: temperature dell'aria e del mare mese per mese, alba e tramonto, documenti per i cittadini italiani, fuso orario, moneta e cosa mettere in valigia.`;
   const h1=`${m.n}: quando andare, temperatura del mare e informazioni utili`;
-  const intro=`Il clima ${pa(m.n)} mese per mese, con la temperatura dell'aria e del mare, alba e tramonto, i documenti per i cittadini italiani e le informazioni pratiche. Più sotto puoi cercare le proposte di 6 tour operator.`;
+  const intro=`Il clima ${pa(m.n)} mese per mese, con la temperatura dell'aria e del mare, alba e tramonto, i documenti per i cittadini italiani e le informazioni pratiche. Più sotto puoi cercare le proposte di 8 tour operator.`;
   let b=`${STILE_MESI}<style>.mmese table{border-collapse:collapse;width:100%;max-width:720px;font-size:15px;margin:10px 0}.mmese th,.mmese td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;white-space:nowrap}.mmese td a{color:var(--lag);font-weight:600}@media(max-width:600px){.mmese table{font-size:13.5px}}.mmese th{font-size:13px;color:var(--mute);font-weight:600}#conosci,.season:has(#strip){display:none!important}</style><section class="band mmese" id="guida"><div class="wrap">`;
   b+=`<h2>Quando andare ${pa(m.n)}</h2>`;
   if(tm.length===12){const mx=Math.max(...tm),mn=Math.min(...tm);b+=`<p>Le temperature massime medie dell'aria vanno da circa ${mn} °C${mesiDi(tm,mn)} a ${mx} °C${mesiDi(tm,mx)}.`;

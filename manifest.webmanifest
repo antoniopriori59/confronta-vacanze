@@ -1,7 +1,7 @@
 {
   "name": "Confronta Vacanze",
   "short_name": "Confronta Vacanze",
-  "description": "Le proposte di 6 tour operator in un'unica ricerca.",
+  "description": "Le proposte di 8 tour operator in un'unica ricerca.",
   "lang": "it",
   "start_url": "/?app=1",
   "scope": "/",

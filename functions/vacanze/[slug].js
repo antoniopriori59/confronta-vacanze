@@ -12,9 +12,9 @@ export async function onRequestGet({request,env,params}){
   const lm=linkMesi(params.slug,m,ok,'');
   const blocco=lm?`${STILE_MESI}<section class="band mmese" id="mese"><div class="wrap">${lm}</div></section>`:'';
   const url='https://confrontavacanze.it/vacanze/'+params.slug;
-  const titolo=`Vacanze ${m.n}: le proposte di 6 tour operator | Confronta Vacanze`;
-  const desc=`Vacanze ${pa(m.n)}: le proposte di 6 tour operator in un'unica ricerca, con il clima mese per mese, il meteo e i documenti.`;
-  const intro=`Le proposte per ${m.n} di 6 tour operator: scegli aeroporto, data e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Sotto trovi il clima mese per mese, il meteo e le informazioni utili.`;
+  const titolo=`Vacanze ${m.n}: le proposte di 8 tour operator | Confronta Vacanze`;
+  const desc=`Vacanze ${pa(m.n)}: le proposte di 8 tour operator in un'unica ricerca, con il clima mese per mese, il meteo e i documenti.`;
+  const intro=`Le proposte per ${m.n} di 8 tour operator: scegli aeroporto, data e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Sotto trovi il clima mese per mese, il meteo e le informazioni utili.`;
   const base=await env.ASSETS.fetch(new URL('/',request.url));
   const out=new HTMLRewriter()
     .on('title',new Testo(titolo))
@@ -25,7 +25,7 @@ export async function onRequestGet({request,env,params}){
     .on('meta[property="og:image:alt"]',new Attr('content',titolo))
     .on('meta[property="og:description"]',new Attr('content',desc))
     .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+params.slug+'.png?v=3'))
-    .on('#t_tit',new Testo(`Vacanze ${pa(m.n)}: le proposte di 6 tour operator`))
+    .on('#t_tit',new Testo(`Vacanze ${pa(m.n)}: le proposte di 8 tour operator`))
     .on('#t_intro',new Testo(intro))
     .on('main.band',{element(e){if(blocco)e.after(blocco,{html:true})}})
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)}</script>`,{html:true});const f=faqDati(m);if(f.length)e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:f.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}})

@@ -34,10 +34,10 @@ export async function onRequestGet({request,env,params}){
   const mm=(((CALM||{})[key]||{})[A.c]||{})[ym]||{};
   for(const [op,x] of Object.entries(mm)) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
   const ops=Object.keys(prop).sort((x,y)=>x.localeCompare(y,'it'));
-  const titolo=`${m.n} ${am(mese)} da ${A.cit}: le proposte di 6 tour operator | Confronta Vacanze`;
+  const titolo=`${m.n} ${am(mese)} da ${A.cit}: le proposte di 8 tour operator | Confronta Vacanze`;
   const h1=`${m.n} ${am(mese)} da ${A.cit}`;
-  const desc=`Vacanze ${pa(m.n)} ${am(mese)} con volo da ${A.n}: le proposte di 6 tour operator in un'unica ricerca, con il clima di ${mese}, il volo e i documenti.`;
-  const intro=`Le proposte di 6 tour operator per ${m.n} ${am(mese)}, con volo da ${A.n}: scegli data, notti e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Più sotto trovi un esempio per ogni tour operator, il clima di ${mese} e le informazioni utili.`;
+  const desc=`Vacanze ${pa(m.n)} ${am(mese)} con volo da ${A.n}: le proposte di 8 tour operator in un'unica ricerca, con il clima di ${mese}, il volo e i documenti.`;
+  const intro=`Le proposte di 8 tour operator per ${m.n} ${am(mese)}, con volo da ${A.n}: scegli data, notti e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Più sotto trovi un esempio per ogni tour operator, il clima di ${mese} e le informazioni utili.`;
   const url=`https://confrontavacanze.it/vacanze/${sd}/${mese}-da-${a}`;
   const tm=Array.isArray(m.tm)?m.tm:null,prec=MESI[(mi+11)%12],succ=MESI[(mi+1)%12];
   const cond=((RIL&&RIL.cond)||'2 adulti, 7 notti, prezzo a persona').replace(/volo da [^,]+/,'volo da '+A.n).replace('prezzo totale','prezzo a persona');
@@ -72,7 +72,7 @@ export async function onRequestGet({request,env,params}){
     .on('meta[property="og:image:alt"]',new Attr('content',titolo))
     .on('meta[property="og:description"]',new Attr('content',desc))
     .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+sd+'.png?v=3'))
-    .on('#t_tit',new Testo(h1+': le proposte di 6 tour operator'))
+    .on('#t_tit',new Testo(h1+': le proposte di 8 tour operator'))
     .on('#t_intro',new Testo(intro))
     .on('main.band',{element(e){e.after(b,{html:true})}})
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)};window.CV_APT=${JSON.stringify(A.c)};window.CV_DATA=${JSON.stringify(data)}</script>`,{html:true});e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Confronta Vacanze',item:'https://confrontavacanze.it/'},{'@type':'ListItem',position:2,name:m.n,item:'https://confrontavacanze.it/vacanze/'+sd},{'@type':'ListItem',position:3,name:`${cap(mese)} da ${A.cit}`,item:url}]}).replace(/</g,'\\u003c')}</script>`,{html:true})}})

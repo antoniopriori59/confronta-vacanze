@@ -16,8 +16,8 @@ export async function onRequestGet({request,env,params}){
   const nomi=mete.map(x=>x.m.n);
   const titolo=`${elenco(nomi)} ${am(mese)}? Clima, mare e volo a confronto | Confronta Vacanze`;
   const h1=`${elenco(nomi)} ${am(mese)}?`;
-  const intro=`${g.n} ${am(mese)}: le temperature dell'aria e del mare, le ore di luce, il volo e i documenti di ${elenco(nomi,' e ')}, uno accanto all'altro. Poi guarda le proposte di 6 tour operator per la meta che preferisci.`;
-  const desc=`${elenco(nomi)} ${am(mese)}: temperatura dell'aria e del mare, ore di luce, durata del volo, fuso orario e documenti a confronto, con le proposte di 6 tour operator.`;
+  const intro=`${g.n} ${am(mese)}: le temperature dell'aria e del mare, le ore di luce, il volo e i documenti di ${elenco(nomi,' e ')}, uno accanto all'altro. Poi guarda le proposte di 8 tour operator per la meta che preferisci.`;
+  const desc=`${elenco(nomi)} ${am(mese)}: temperatura dell'aria e del mare, ore di luce, durata del volo, fuso orario e documenti a confronto, con le proposte di 8 tour operator.`;
   const url=`https://confrontavacanze.it/confronto/${params.gruppo}/${mese}`;
   const righe=[
     ['Aria (max media)',x=>x.aria!=null?x.aria+' °C':'–'],
