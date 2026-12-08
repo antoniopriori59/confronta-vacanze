@@ -20,3 +20,12 @@ export function faqDati(m){
   if(m.doc) out.push({q:`Quali documenti servono per andare ${pa(m.n)}?`,a:`Per i cittadini italiani: ${m.doc}. Prima di partire verifica sempre le regole aggiornate su viaggiaresicuri.it.`});
   return out;
 }
+export const MESI=MESIL;
+export const APTS={milano:{c:'MXP',n:'Milano Malpensa',cit:'Milano'},roma:{c:'FCO',n:'Roma Fiumicino',cit:'Roma'}};
+const haDati=(k,c,CAL,CALM)=>{const w=((CAL||{})[k]||{})[c]||{},m=((CALM||{})[k]||{})[c]||{};return Object.values(w).some(x=>x&&Object.keys(x).length)||Object.values(m).some(x=>x&&Object.keys(x).length)};
+export function combinazioni(META,CAL,CALM){const out=[];for(const [k,m] of Object.entries(META||{}))for(const [a,A] of Object.entries(APTS))if(haDati(k,A.c,CAL,CALM))out.push({k,m,a,A});return out}
+export function linkMesi(sd,m,aptOk,attivo){
+  const righe=Object.entries(APTS).filter(([a])=>aptOk.includes(a)).map(([a,A])=>`<p class="mlink"><b>Da ${A.cit}:</b> ${MESIL.map(x=>{const u=`/vacanze/${sd}/${x}-da-${a}`;return attivo===x+'-'+a?`<span aria-current="page">${x}</span>`:`<a href="${u}">${x}</a>`}).join(' · ')}</p>`).join('');
+  return righe?`<h3 class="csub">📅 ${esc(m.n)} mese per mese</h3>${righe}`:'';
+}
+export const STILE_MESI=`<style>.mmese .mlink{line-height:1.9;margin:6px 0}.mmese .mlink a{color:var(--lag);font-weight:600}.mmese .mlink span{font-weight:800;text-decoration:underline}.mmese ul.prop{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}.mmese ul.prop li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.mmese ul.prop b{display:block}.mmese .facts2{display:grid;gap:6px;margin:8px 0 0;padding-left:18px}</style>`;
