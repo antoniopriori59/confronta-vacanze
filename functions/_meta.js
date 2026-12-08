@@ -23,7 +23,7 @@ export function faqDati(m){
 export const MESI=MESIL;
 export const APTS={milano:{c:'MXP',n:'Milano Malpensa',cit:'Milano'},roma:{c:'FCO',n:'Roma Fiumicino',cit:'Roma'}};
 const haDati=(k,c,CAL,CALM)=>{const w=((CAL||{})[k]||{})[c]||{},m=((CALM||{})[k]||{})[c]||{};return Object.values(w).some(x=>x&&Object.keys(x).length)||Object.values(m).some(x=>x&&Object.keys(x).length)};
-export function combinazioni(META,CAL,CALM){const out=[];for(const [k,m] of Object.entries(META||{}))for(const [a,A] of Object.entries(APTS))if(haDati(k,A.c,CAL,CALM))out.push({k,m,a,A});return out}
+export function combinazioni(META,CAL,CALM){const out=[];for(const [k,m] of Object.entries(META||{}))for(const [a,A] of Object.entries(APTS))if(haDati(k,A.c,CAL,CALM)||(Array.isArray(m.ap)&&m.ap.includes(A.c)))out.push({k,m,a,A});return out}
 export function linkMesi(sd,m,aptOk,attivo){
   const righe=Object.entries(APTS).filter(([a])=>aptOk.includes(a)).map(([a,A])=>`<p class="mlink"><b>Da ${A.cit}:</b> ${MESIL.map(x=>{const u=`/vacanze/${sd}/${x}-da-${a}`;return attivo===x+'-'+a?`<span aria-current="page">${x}</span>`:`<a href="${u}">${x}</a>`}).join(' · ')}</p>`).join('');
   return (righe?`<h3 class="csub">📅 ${esc(m.n)} mese per mese</h3>${righe}`:'')+(attivo==='guida'?'':`<p class="mlink"><a href="/vacanze/${sd}/guida">Quando andare ${pa(m.n)}: clima, temperatura del mare, documenti e fuso orario</a></p>`);
