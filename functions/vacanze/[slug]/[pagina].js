@@ -38,7 +38,10 @@ export async function onRequestGet({request,env,params}){
   if(ops.length){
     b+=`<h3 class="csub">🏝️ Un esempio per ogni tour operator</h3><ul class="prop">${ops.map(op=>{const x=prop[op];return `<li><b>${esc(op)}</b>${esc(x.h||'')}<br>${x.d?esc(x.d)+' · ':''}da ${eur(x.p)}</li>`}).join('')}</ul><p class="ril">Prezzi rilevati${RIL&&RIL.data?' il '+esc(RIL.data):''} sui siti dei tour operator: ${esc(cond)}. Per ogni tour operator è indicata la prima partenza del mese: per le altre date e gli altri alberghi usa la ricerca qui sopra.</p>`;
   }else{
-    b+=`<p>Le proposte per ${mese} vengono pubblicate circa 3 mesi prima della partenza: le trovi qui a partire da ${dalMese}. Intanto puoi leggere il clima e le informazioni utili.</p>`;
+    const vicino=Date.UTC(anno,mi,1)<=Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+3,oggi.getUTCDate());
+    const alt=Object.entries(APTS).find(([x])=>x!==a&&ok.includes(x));
+    if(vicino) b+=`<p>Per ${mese}, al momento, i tour operator non hanno proposte per ${esc(m.n)} con volo da ${esc(A.n)}.${alt?` Puoi vedere le partenze <a href="/vacanze/${sd}/${mese}-da-${alt[0]}">da ${esc(alt[1].n)}</a> o un altro mese qui sotto.`:' Puoi provare un altro mese qui sotto.'} I prezzi si aggiornano ogni settimana.</p>`;
+    else b+=`<p>Le proposte per ${mese} vengono pubblicate circa 3 mesi prima della partenza: le trovi qui a partire da ${dalMese}. Intanto puoi leggere il clima e le informazioni utili.</p>`;
   }
   b+=`<h3 class="csub">🌡️ Il clima ${am(mese)}</h3>`;
   if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).</p>`;
