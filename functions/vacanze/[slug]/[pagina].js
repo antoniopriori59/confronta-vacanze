@@ -1,3 +1,4 @@
+import {paginaGuida} from '../../_guidaPagina.js';
 import {slug,leggi,esc,pa,MESI,APTS,linkMesi,combinazioni,STILE_MESI} from '../../_meta.js';
 class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
 class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
@@ -7,6 +8,12 @@ const am=x=>(/^a/.test(x)?'ad ':'a ')+x;
 const pad=n=>String(n).padStart(2,'0');
 export async function onRequestGet({request,env,params}){
   const home=()=>Response.redirect(new URL('/',request.url).toString(),302);
+  if(params.pagina==='guida'){
+    const [{v:META},{v:CAL},{v:CALM}]=await Promise.all(['META','CAL','CALM'].map(k=>leggi(env,k)));
+    const hit=Object.entries(META||{}).find(([k,m])=>slug(m.n)===params.slug);
+    if(!hit) return home();
+    return paginaGuida({request,env,key:hit[0],m:hit[1],sd:params.slug,CAL,CALM});
+  }
   const mt=/^([a-z]+)-da-(milano|roma)$/.exec(params.pagina||'');
   const mi=mt?MESI.indexOf(mt[1]):-1;
   if(mi<0) return home();
