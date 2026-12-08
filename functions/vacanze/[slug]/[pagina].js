@@ -40,11 +40,11 @@ export async function onRequestGet({request,env,params}){
   const intro=`Le proposte di 6 tour operator per ${m.n} ${am(mese)}, con volo da ${A.n}: scegli data, notti e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Più sotto trovi un esempio per ogni tour operator, il clima di ${mese} e le informazioni utili.`;
   const url=`https://confrontavacanze.it/vacanze/${sd}/${mese}-da-${a}`;
   const tm=Array.isArray(m.tm)?m.tm:null,prec=MESI[(mi+11)%12],succ=MESI[(mi+1)%12];
-  const cond=((RIL&&RIL.cond)||'2 adulti, 7 notti, prezzo totale').replace(/volo da [^,]+/,'volo da '+A.n);
+  const cond=((RIL&&RIL.cond)||'2 adulti, 7 notti, prezzo a persona').replace(/volo da [^,]+/,'volo da '+A.n).replace('prezzo totale','prezzo a persona');
   const quando=new Date(Date.UTC(anno,mi-3,1)),dalMese=MESI[quando.getUTCMonth()];
   let b=`${STILE_MESI}<section class="band mmese" id="mese"><div class="wrap"><h2>${esc(cap(m.n))} ${am(mese)} da ${esc(A.n)}</h2>`;
   if(ops.length){
-    b+=`<h3 class="csub">🏝️ Un esempio per ogni tour operator</h3><ul class="prop">${ops.map(op=>{const x=prop[op];return `<li><b>${esc(op)}</b>${esc(x.h||'')}<br>${x.d?esc(x.d)+' · ':''}da ${eur(x.p)}</li>`}).join('')}</ul><p class="ril">Prezzi rilevati${(()=>{const r=ops.map(o=>prop[o].r).find(Boolean)||(RIL&&RIL.data);return r?(/^(8|11) /.test(r)?" l'":' il ')+esc(r):''})()} sui siti dei tour operator: ${esc(cond)}. Per ogni tour operator è indicata la prima partenza del mese: per le altre date e gli altri alberghi usa la ricerca qui sopra.</p>`;
+    b+=`<h3 class="csub">🏝️ Un esempio per ogni tour operator</h3><ul class="prop">${ops.map(op=>{const x=prop[op];return `<li><b>${esc(op)}</b>${esc(x.h||'')}<br>${x.d?esc(x.d)+' · ':''}da ${eur(Math.round(x.p/2))} a persona</li>`}).join('')}</ul><p class="ril">Prezzi rilevati${(()=>{const r=ops.map(o=>prop[o].r).find(Boolean)||(RIL&&RIL.data);return r?(/^(8|11) /.test(r)?" l'":' il ')+esc(r):''})()} sui siti dei tour operator: ${esc(cond)}. Per ogni tour operator è indicata la prima partenza del mese: per le altre date e gli altri alberghi usa la ricerca qui sopra.</p>`;
   }else{
     const vicino=Date.UTC(anno,mi,1)<=Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+3,oggi.getUTCDate());
     const alt=Object.entries(APTS).find(([x])=>x!==a&&ok.includes(x));

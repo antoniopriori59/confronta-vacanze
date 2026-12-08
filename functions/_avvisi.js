@@ -46,7 +46,7 @@ export async function controlla(env){
     if(!apnsPronto(env)) continue;
     jwt=jwt||await jwtApns(env);
     const m=(dati.META||{})[a.meta]||{n:a.meta};
-    const s=await invia(env,jwt,a.token,`${m.n} da ${APTN[a.apt]||a.apt}`,`Prezzo sceso a ${eur(min)} per 2 adulti, 7 notti. Il tuo avviso era sotto ${eur(a.soglia)}.`,{meta:a.meta,apt:a.apt});
+    const s=await invia(env,jwt,a.token,`${m.n} da ${APTN[a.apt]||a.apt}`,`Prezzo sceso a ${eur(min/2)} a persona (2 adulti, 7 notti). Il tuo avviso era sotto ${eur(a.soglia/2)} a persona.`,{meta:a.meta,apt:a.apt});
     if(s===200){inviati++;st.push(env.DB.prepare("UPDATE avvisi SET ultimo_prezzo=?, ultimo_invio=? WHERE id=?").bind(min,new Date().toISOString(),a.id))}
     else if(s===400||s===410){st.push(env.DB.prepare("DELETE FROM avvisi WHERE token=?").bind(a.token))}
     else errori++;

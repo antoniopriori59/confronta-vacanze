@@ -349,9 +349,9 @@ html.casa.annuncio .brand{padding-bottom:28px}
     <div class="chips" id="pref"></div>
     <div class="avv" id="avvbox" hidden>
       <label for="soglia">Avvisami quando il prezzo per <b id="avv_dest"></b> scende sotto</label>
-      <input type="number" id="soglia" min="100" step="10" inputmode="numeric"> €
+      <input type="number" id="soglia" min="50" step="10" inputmode="numeric"> € a persona
       <button type="button" class="ok" id="avv_ok">Attiva avviso</button>
-      <p class="msg" id="avv_msg">Prezzo totale per 2 adulti, 7 notti. Ti mandiamo una notifica dopo l'aggiornamento settimanale dei prezzi.</p>
+      <p class="msg" id="avv_msg">Prezzo a persona (2 adulti, 7 notti). Ti mandiamo una notifica dopo l'aggiornamento settimanale dei prezzi.</p>
     </div>
     <div class="chips" id="avvlist"></div>
     <p class="ril" id="ril"></p>
@@ -389,7 +389,7 @@ html.casa.annuncio .brand{padding-bottom:28px}
 <section class="band" id="lastminute" hidden>
   <div class="wrap">
     <h2>Last minute</h2>
-    <p class="mute">Le partenze delle prossime tre settimane da Milano e Roma, 2 adulti, 7 notti. Tocca una proposta per vedere tutte le offerte dei tour operator.</p>
+    <p class="mute">Le partenze delle prossime tre settimane da Milano e Roma, prezzi a persona (2 adulti, 7 notti). Tocca una proposta per vedere tutte le offerte dei tour operator.</p>
     <div class="lm" id="lmgrid"></div>
   </div>
 </section>
@@ -729,7 +729,7 @@ function lastMinute(){
   tutti.sort((a,b)=>String(a.d||a.w).localeCompare(String(b.d||b.w))||a.k.localeCompare(b.k));const visti=new Set(),sel=[];
   for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===6)break}
   $('#lastminute').hidden=!sel.length;
-  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>da ${APN(t.apt)} · ${t.o.d}</small><span class="p">${eur(t.o.p)}</span><small>${t.o.h} · ${t.op}</small></button>`).join('');
+  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>da ${APN(t.apt)} · ${t.o.d}</small><span class="p">${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>${t.o.h} · ${t.op}</small></button>`).join('');
   window.__lm=sel;
 }
 $('#lmgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__lm||[])[+b.dataset.i];if(!t)return;$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();meteo();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -746,7 +746,7 @@ function render(){
   const L=links(q).sort((x,y)=>(((PX[x.op]||{r:{}}).r.p)?0:1)-(((PX[y.op]||{r:{}}).r.p)?0:1)||x.op.localeCompare(y.op,'it'));
   $('#ris').innerHTML=L.map(l=>{const g=PX[l.op],r=g&&g.r;return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${!r&&l.u&&!['Baobab','I Grandi Viaggi'].includes(l.op)?`<div class="nop">Per ${MESIL[+q.data.slice(5,7)-1]} non abbiamo ancora un prezzo rilevato: lo trovi sul sito del tour operator.</div>`:''}${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(r.p)}</div><div class="pp">${eur(Math.round(r.p/2))} a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
+    ${!r&&l.u&&!['Baobab','I Grandi Viaggi'].includes(l.op)?`<div class="nop">Per ${MESIL[+q.data.slice(5,7)-1]} non abbiamo ancora un prezzo rilevato: lo trovi sul sito del tour operator.</div>`:''}${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(Math.round(r.p/2))}</div><div class="pp">a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
@@ -754,7 +754,7 @@ function render(){
       <p class="note">${l.nota}</p>
       ${l.u?`<a class="cta" href="${l.u}" target="_blank" rel="noopener">Vedi le offerte ${l.op}</a>`:`<a class="cta" aria-disabled="true">Nessuna proposta per questa meta</a>`}
     </div></article>`}).join('');
-  $('#ril').textContent=`Prezzi a partire da, rilevati sui siti dei tour operator il ${RIL.data} (${RIL.cond}). Per la tua ricerca il prezzo aggiornato è quello che trovi cliccando sul pulsante.`;
+  $('#ril').textContent=`Prezzi a partire da, rilevati sui siti dei tour operator il ${RIL.data} (${String(RIL.cond).replace('prezzo totale','prezzo a persona')}). Per la tua ricerca il prezzo aggiornato è quello che trovi cliccando sul pulsante.`;
   const mo=new Date(q.data+'T12:00:00').getMonth();
   $('#stit').textContent=`Quando andare ${pa(m.n)}`;
   $('#strip').innerHTML=m.tm.map((t,i)=>`<div class="${i===mo?'cur':''}" title="${MESIL[i]}: massime intorno ai ${t} °C">${MESI[i]}<small>${t}°</small></div>`).join('');
@@ -817,7 +817,7 @@ function meteCasa(){const g=$('#mgrid');if(!g||window.CV_DEST)return;const mi=ne
   g.innerHTML=v.filter(x=>mF==='tutte'||(mF==='vicino'&&x.vic)||(mF==='lontano'&&!x.vic)||(mF==='caldo'&&x.tm>28)).map(x=>`<a class="mcard" href="/vacanze/${slug(x.n)}"><img src="/foto/${x.k}.jpg" alt="${x.n}" loading="lazy" width="640" height="427">
     <div class="pl">${x.tm?`<span>☀ ${x.tm}° a ${MESIL[mi]}</span>`:''}</div>
     <div class="bt"><h3>${x.n}</h3><div class="in">✈ ${x.vo}${x.vo?' · ':''}7 notti</div>${x.da?`<div class="pr"><small>da</small><b>${it(x.da)} €</b><small>a persona</small></div>`:''}</div></a>`).join('');
-  $('#mnota').textContent=`Prezzo più basso trovato tra i 6 tour operator, volo e albergo compresi, per persona (2 adulti, 7 notti, volo da Milano: prezzo totale diviso per 2). Rilevazione del ${RIL.data}.`}
+  $('#mnota').textContent=`Prezzo più basso trovato tra i 6 tour operator, volo e albergo compresi, a persona (2 adulti, 7 notti, volo da Milano). Rilevazione del ${RIL.data}.`}
 $('#mfil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mF=b.dataset.f;$('#mfil').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));meteCasa()});
 function caldo(){const m=new Date().getMonth(),v=Object.keys(EXTRA).filter(k=>META[k]).sort((a,b)=>EXTRA[b].mare[m]-EXTRA[a].mare[m]).slice(0,5);if(!v.length)return;
   $('#caldo').innerHTML=`<div class="tipo"><h3>🌊 Dove il mare è più caldo a ${MESIL[m]}</h3><p>Le cinque mete con l'acqua più calda in questo mese, in media.</p><div class="dest">${v.map(k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>${String(EXTRA[k].mare[m]).replace('.',',')}° in media</span></a>`).join('')}</div></div>`}
@@ -837,11 +837,11 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 let TOK=null;try{TOK=localStorage.getItem('cv_tok')}catch(e){}
 async function api(o){const r=await fetch('/api/avvisi',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)});return r.json()}
 async function token(){if(TOK)return TOK;const P=CAP.Plugins.PushNotifications;let st=await P.checkPermissions();if(st.receive!=='granted')st=await P.requestPermissions();if(st.receive!=='granted')throw new Error('permesso');TOK=await new Promise((ok,ko)=>{P.addListener('registration',t=>ok(t.value));P.addListener('registrationError',e=>ko(e));P.register()});try{localStorage.setItem('cv_tok',TOK)}catch(e){}return TOK}
-async function avvMostra(){if(!NATIVE||!TOK)return;const j=await api({azione:'elenco',token:TOK}).catch(()=>null);if(!j||!j.avvisi)return;$('#avvlist').innerHTML=j.avvisi.map(x=>{const m=META[x.meta],a=APT.find(y=>y.c===x.apt);return `<span class="chip">🔔 ${m?m.n:x.meta} da ${a?a.n:x.apt} sotto ${eur(x.soglia)}<button type="button" class="x" data-id="${x.id}" aria-label="Elimina avviso">×</button></span>`}).join('')}
+async function avvMostra(){if(!NATIVE||!TOK)return;const j=await api({azione:'elenco',token:TOK}).catch(()=>null);if(!j||!j.avvisi)return;$('#avvlist').innerHTML=j.avvisi.map(x=>{const m=META[x.meta],a=APT.find(y=>y.c===x.apt);return `<span class="chip">🔔 ${m?m.n:x.meta} da ${a?a.n:x.apt} sotto ${eur(Math.round(x.soglia/2))} a persona<button type="button" class="x" data-id="${x.id}" aria-label="Elimina avviso">×</button></span>`}).join('')}
 if(NATIVE){
   $('#b_avv').hidden=false;
-  $('#b_avv').addEventListener('click',()=>{const q=window.__q;if(!q)return;$('#avv_dest').textContent=META[q.meta].n+' da '+APT.find(y=>y.c===q.apt).n;const mn=isFinite(window.__min)?window.__min:1000;$('#soglia').value=Math.max(100,Math.round(mn*0.9/10)*10);$('#avv_msg').textContent="Prezzo totale per 2 adulti, 7 notti. Ti mandiamo una notifica dopo l'aggiornamento settimanale dei prezzi.";$('#avvbox').hidden=!$('#avvbox').hidden});
-  $('#avv_ok').addEventListener('click',async()=>{const q=window.__q,s=+$('#soglia').value;if(!q||!(s>0))return;try{const t=await token();const j=await api({azione:'crea',token:t,meta:q.meta,apt:q.apt,soglia:s});if(j.ok){$('#avv_msg').textContent='Avviso attivato.';avvMostra();setTimeout(()=>$('#avvbox').hidden=true,1500)}else $('#avv_msg').textContent=j.errore||'Non è stato possibile attivare l\'avviso.'}catch(e){$('#avv_msg').textContent='Per ricevere gli avvisi consenti le notifiche a Confronta Vacanze nelle Impostazioni dell\'iPhone.'}});
+  $('#b_avv').addEventListener('click',()=>{const q=window.__q;if(!q)return;$('#avv_dest').textContent=META[q.meta].n+' da '+APT.find(y=>y.c===q.apt).n;const mn=isFinite(window.__min)?window.__min:1000;$('#soglia').value=Math.max(50,Math.round(mn/2*0.9/10)*10);$('#avv_msg').textContent="Prezzo a persona (2 adulti, 7 notti). Ti mandiamo una notifica dopo l'aggiornamento settimanale dei prezzi.";$('#avvbox').hidden=!$('#avvbox').hidden});
+  $('#avv_ok').addEventListener('click',async()=>{const q=window.__q,s=+$('#soglia').value;if(!q||!(s>0))return;try{const t=await token();const j=await api({azione:'crea',token:t,meta:q.meta,apt:q.apt,soglia:s*2});if(j.ok){$('#avv_msg').textContent='Avviso attivato.';avvMostra();setTimeout(()=>$('#avvbox').hidden=true,1500)}else $('#avv_msg').textContent=j.errore||'Non è stato possibile attivare l\'avviso.'}catch(e){$('#avv_msg').textContent='Per ricevere gli avvisi consenti le notifiche a Confronta Vacanze nelle Impostazioni dell\'iPhone.'}});
   $('#avvlist').addEventListener('click',async e=>{const b=e.target.closest('button.x');if(!b||!TOK)return;await api({azione:'elimina',token:TOK,id:+b.dataset.id}).catch(()=>{});avvMostra()});
   try{CAP.Plugins.PushNotifications.addListener('pushNotificationActionPerformed',n=>{const d=(n.notification&&n.notification.data)||{};if(d.meta&&META[d.meta]){$('#meta').value=d.meta;if(d.apt)$('#apt').value=d.apt;render();meteo();$('#ris').scrollIntoView({block:'start'})}})}catch(e){}
   avvMostra();
