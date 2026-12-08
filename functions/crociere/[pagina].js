@@ -34,7 +34,8 @@ export async function onRequestGet({request,env,params}){
     const desc=`Crociere da ${nn}: le partenze di ${c} dal porto di ${po.n}, nel Mediterraneo e minicrociere, con i periodi delle altre zone.`;
     const med=ZONE.filter(z=>['mediterraneo','minicrociere'].includes(z.id));
     let b=`${STILE}<section class="band cro" id="crociere-porto"><div class="wrap"><h2>Le partenze da ${esc(po.n)}</h2><div class="cg"><div class="cm"><h3>${esc(nn)}</h3><p>Compagnie che partono da questo porto: ${esc(c)}.</p><p>${link(po.l)}</p></div></div>`;
-    b+=`<h2>Le crociere che partono dai porti italiani</h2><div class="cg">${med.map(z=>`<div class="cm"><h3>${esc(z.n)}</h3><p>${esc(cap(z.t))}.</p><p class="v">Periodo: ${esc(z.nota)}.</p><p>${link(z.l)}</p></div>`).join('')}</div>`;
+    const cs=po.l.map(([t])=>t.split(' ')[0]);
+    b+=`<h2>Le crociere che partono dai porti italiani</h2><div class="cg">${med.map(z=>`<div class="cm"><h3>${esc(z.n)}</h3><p>${esc(cap(z.t))}.</p><p class="v">Periodo: ${esc(z.nota)}.</p><p>${link(z.l.filter(([t])=>cs.includes(t.split(' ')[0])))}</p></div>`).join('')}</div>`;
     b+=`<p>Gli itinerari e le date di partenza cambiano con la nave e la stagione: li trovi aggiornati sul sito della compagnia.</p>`;
     b+=`<h2>Gli altri porti</h2>${navPorti(s)}<h2>Crociere mese per mese</h2>${navMesi('')}<p class="ml"><a href="/crociere">Tutte le crociere di Costa e MSC</a></p>${FINE}</div></section>`;
     const faq=[{q:`Quali compagnie fanno crociere da ${po.n}?`,a:`Dal porto di ${po.n} partono crociere di ${c}.`}];
