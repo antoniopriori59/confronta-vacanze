@@ -5,7 +5,7 @@ class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,t
 const am=x=>(/^a/.test(x)?'ad ':'a ')+x;
 const n1=v=>String(v).replace('.',',');
 const elenco=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
-const mesiDi=(arr,v)=>elenco(arr.map((x,i)=>x===v?MESI[i]:null).filter(Boolean));
+const mesiDi=(arr,v)=>{const l=arr.map((x,i)=>x===v?MESI[i]:null).filter(Boolean);return l.length>3?'':' ('+elenco(l)+')'};
 export async function paginaGuida({request,env,key,m,sd,CAL,CALM}){
   const x=EXTRA[key]||{},tm=Array.isArray(m.tm)?m.tm:[],mare=x.mare||[],luce=x.luce||[];
   const ok=combinazioni({[key]:m},CAL,CALM).map(z=>z.a);
@@ -16,8 +16,8 @@ export async function paginaGuida({request,env,key,m,sd,CAL,CALM}){
   const intro=`Il clima ${pa(m.n)} mese per mese, con la temperatura dell'aria e del mare, alba e tramonto, i documenti per i cittadini italiani e le informazioni pratiche. Più sotto puoi cercare le proposte di 6 tour operator.`;
   let b=`${STILE_MESI}<style>.mmese table{border-collapse:collapse;width:100%;max-width:720px;font-size:15px;margin:10px 0}.mmese th,.mmese td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;white-space:nowrap}.mmese td a{color:var(--lag);font-weight:600}@media(max-width:600px){.mmese table{font-size:13.5px}}.mmese th{font-size:13px;color:var(--mute);font-weight:600}#conosci,.season:has(#strip){display:none!important}</style><section class="band mmese" id="guida"><div class="wrap">`;
   b+=`<h2>Quando andare ${pa(m.n)}</h2>`;
-  if(tm.length===12){const mx=Math.max(...tm),mn=Math.min(...tm);b+=`<p>Le temperature massime medie dell'aria vanno da circa ${mn} °C (${mesiDi(tm,mn)}) a ${mx} °C (${mesiDi(tm,mx)}).`;
-    if(mare.length===12){const sx=Math.max(...mare),sn=Math.min(...mare);b+=` Il mare va da circa ${n1(sn)} °C (${mesiDi(mare,sn)}) a ${n1(sx)} °C (${mesiDi(mare,sx)}).`}
+  if(tm.length===12){const mx=Math.max(...tm),mn=Math.min(...tm);b+=`<p>Le temperature massime medie dell'aria vanno da circa ${mn} °C${mesiDi(tm,mn)} a ${mx} °C${mesiDi(tm,mx)}.`;
+    if(mare.length===12){const sx=Math.max(...mare),sn=Math.min(...mare);b+=` Il mare va da circa ${n1(sn)} °C${mesiDi(mare,sn)} a ${n1(sx)} °C${mesiDi(mare,sx)}.`}
     b+=` Nella tabella trovi i valori mese per mese: scegli il periodo in base alle temperature che preferisci.</p>`}
   if(tm.length===12){
     b+=`<h3 class="csub">🌡️ Temperatura dell'aria e del mare mese per mese</h3><table><thead><tr><th>Mese</th><th>Aria</th>${mare.length===12?'<th>Mare</th>':''}${luce.length===12?'<th>Alba</th><th>Tramonto</th><th>Luce</th>':''}</tr></thead><tbody>`;
@@ -30,7 +30,7 @@ export async function paginaGuida({request,env,key,m,sd,CAL,CALM}){
   if(f.length) b+=`<h3 class="csub">🧳 Fuso orario e informazioni pratiche</h3><ul class="facts2">${f.join('')}</ul>`;
   const val=VALIGIA[key]||[];if(val.length) b+=`<h3 class="csub">🎒 Cosa mettere in valigia</h3><ul class="facts2">${val.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   b+=linkMesi(sd,m,ok,'guida')+`<p class="mlink"><a href="/vacanze/${sd}">Le proposte per ${esc(m.n)}</a></p></div></section>`;
-  const faq=faqDati(m);if(mare.length===12){const sx=Math.max(...mare),sn=Math.min(...mare);faq.splice(1,0,{q:`Com'è la temperatura del mare ${pa(m.n)}?`,a:`Il mare va da circa ${n1(sn)} °C (${mesiDi(mare,sn)}) a ${n1(sx)} °C (${mesiDi(mare,sx)}).`})}
+  const faq=faqDati(m);if(mare.length===12){const sx=Math.max(...mare),sn=Math.min(...mare);faq.splice(1,0,{q:`Com'è la temperatura del mare ${pa(m.n)}?`,a:`Il mare va da circa ${n1(sn)} °C${mesiDi(mare,sn)} a ${n1(sx)} °C${mesiDi(mare,sx)}.`})}
   const base=await env.ASSETS.fetch(new URL('/',request.url));
   const out=new HTMLRewriter()
     .on('title',new Testo(titolo))
