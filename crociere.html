@@ -180,6 +180,7 @@ h2{font-size:26px;margin-bottom:6px}
     var card=a.closest('.card'),t=card&&card.querySelector('h3'),sez=a.closest('section'),s2=sez&&sez.querySelector('h2');
     conta('crociera',h.replace(/^www\./,''),t?t.textContent.trim():'',s2?s2.textContent.trim():'');
     if(window.gtag)gtag('event','apri_crociera',{sito:h.replace(/^www\./,''),zona:t?t.textContent.trim():'',tipo:s2?s2.textContent.trim():'',app:NATIVE?'si':'no'});
+    if(window.fbq)fbq('track','Lead',{content_name:t?t.textContent.trim():'',content_category:h.replace(/^www\./,'')});
     var B=NATIVE&&C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
 })();
 </script>
