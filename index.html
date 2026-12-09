@@ -822,7 +822,7 @@ function meteCasa(){const g=$('#mgrid');if(!g||window.CV_DEST)return;const mi=ne
   g.innerHTML=v.filter(x=>mF==='tutte'||(mF==='vicino'&&x.vic)||(mF==='lontano'&&!x.vic)||(mF==='caldo'&&x.tm>28)).map(x=>`<a class="mcard" href="/vacanze/${slug(x.n)}"><img src="/foto/${x.k}.jpg" alt="${x.n}" loading="lazy" width="640" height="427">
     <div class="pl">${x.tm?`<span>☀ ${x.tm}° a ${MESIL[mi]}</span>`:''}</div>
     <div class="bt"><h3>${x.n}</h3><div class="in">✈ ${x.vo}${x.vo?' · ':''}7 notti</div>${x.da?`<div class="pr"><small>da</small><b>${it(x.da)} €</b><small>a persona</small></div>`:''}</div></a>`).join('');
-  $('#mnota').textContent=`Prezzo più basso trovato tra i 8 tour operator, volo e albergo compresi, a persona (2 adulti, 7 notti, volo da Milano). Rilevazione del ${RIL.data}.`}
+  $('#mnota').textContent=`Prezzo più basso trovato tra gli 8 tour operator, volo e albergo compresi, a persona (2 adulti, 7 notti, volo da Milano). Rilevazione del ${RIL.data}.`}
 $('#mfil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mF=b.dataset.f;$('#mfil').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));meteCasa()});
 function caldo(){const m=new Date().getMonth(),v=Object.keys(EXTRA).filter(k=>META[k]).sort((a,b)=>EXTRA[b].mare[m]-EXTRA[a].mare[m]).slice(0,5);if(!v.length)return;
   $('#caldo').innerHTML=`<div class="tipo"><h3>🌊 Dove il mare è più caldo a ${MESIL[m]}</h3><p>Le cinque mete con l'acqua più calda in questo mese, in media.</p><div class="dest">${v.map(k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>${String(EXTRA[k].mare[m]).replace('.',',')}° in media</span></a>`).join('')}</div></div>`}
