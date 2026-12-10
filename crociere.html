@@ -151,21 +151,20 @@ h2{font-size:26px;margin-bottom:6px}
   </div>
 </footer>
 <div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p>Usiamo cookie di statistica (Google Analytics) e di misurazione pubblicitaria (Meta) per capire come viene usato il sito e da quali annunci arrivano i visitatori. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
+  <p>Usiamo cookie di statistica (Google Analytics) per capire come viene usato il sito. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
   <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
 </div>
 <script>
 /* Consenso cookie e Google Analytics: stessa scelta e stesso ID della home (la scelta fatta in una pagina vale anche nell'altra) */
 (function(){
-  var ID='G-0EK305BG4T',K='cv_consenso2',cc=document.getElementById('cc');
+  var ID='G-0EK305BG4T',K='cv_consenso',cc=document.getElementById('cc');
   function get(){try{return localStorage.getItem(K)}catch(e){return null}}
   function set(v){try{localStorage.setItem(K,v)}catch(e){}}
   function ga(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ID,{anonymize_ip:true})}
-  function fb(){if(window.__fb)return;window.__fb=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1163254659417506');fbq('track','PageView')}
   function show(){cc.style.display='flex'}
-  var v=get();if(v==='si'){ga();fb()}else if(v!=='no')show();
-  document.getElementById('cc_si').onclick=function(){set('si');cc.style.display='none';ga();fb()};
-  document.getElementById('cc_no').onclick=function(){set('no');cc.style.display='none';if(window.__ga||window.__fb){location.reload()}};
+  var v=get();if(v==='si')ga();else if(v!=='no')show();
+  document.getElementById('cc_si').onclick=function(){set('si');cc.style.display='none';ga()};
+  document.getElementById('cc_no').onclick=function(){set('no');cc.style.display='none';if(window.__ga){location.reload()}};
   document.getElementById('cc_open').onclick=function(e){e.preventDefault();show()};
 })();
 /* Clic sulle compagnie: conteggio anonimo (senza cookie), Google Analytics solo con consenso e, nell'app, apertura nel browser interno */
@@ -180,8 +179,7 @@ h2{font-size:26px;margin-bottom:6px}
     var card=a.closest('.card'),t=card&&card.querySelector('h3'),sez=a.closest('section'),s2=sez&&sez.querySelector('h2');
     conta('crociera',h.replace(/^www\./,''),t?t.textContent.trim():'',s2?s2.textContent.trim():'');
     if(window.gtag)gtag('event','apri_crociera',{sito:h.replace(/^www\./,''),zona:t?t.textContent.trim():'',tipo:s2?s2.textContent.trim():'',app:NATIVE?'si':'no'});
-    if(window.fbq)fbq('track','Lead',{content_name:t?t.textContent.trim():'',content_category:h.replace(/^www\./,'')});
-    var B=NATIVE&&C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
+        var B=NATIVE&&C.Plugins&&C.Plugins.Browser;if(B){e.preventDefault();B.open({url:a.href,presentationStyle:'fullscreen'}).catch(function(){window.open(a.href,'_blank')})}});
 })();
 </script>
 <script>
