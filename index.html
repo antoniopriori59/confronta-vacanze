@@ -920,21 +920,14 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
 })();
 }
 </script>
-<div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
-  <p>Usiamo cookie di statistica (Google Analytics) per capire come viene usato il sito. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
-  <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
-</div>
 <script id="consenso">
 (function(){
-  var ID='G-W32Q16R0QW',K='cv_consenso',cc=document.getElementById('cc');
-  function get(){try{return localStorage.getItem(K)}catch(e){return null}}
-  function set(v){try{localStorage.setItem(K,v)}catch(e){}}
+  /* Consenso: messaggio certificato di Google (AdSense, Privacy e messaggi). Google Analytics parte solo se il visitatore ha dato il consenso (finalità 1 e fornitore Google). */
+  var ID='G-W32Q16R0QW';
   function ga(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ID,{anonymize_ip:true})}
-  function show(){cc.style.display='flex'}
-  var v=get();if(v==='si')ga();else if(v!=='no')show();
-  document.getElementById('cc_si').onclick=function(){set('si');cc.style.display='none';ga()};
-  document.getElementById('cc_no').onclick=function(){set('no');cc.style.display='none';if(window.__ga){location.reload()}};
-  document.getElementById('cc_open').onclick=function(e){e.preventDefault();show()};
+  function ok(tc){return tc&&tc.purpose&&tc.purpose.consents&&tc.purpose.consents[1]&&tc.vendor&&tc.vendor.consents&&tc.vendor.consents[755]}
+  var n=0;(function aspetta(){if(typeof window.__tcfapi==='function'){window.__tcfapi('addEventListener',2,function(tc,s){if(s&&(tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete')){if(ok(tc))ga();else if(window.__ga)location.reload()}})}else if(n++<100)setTimeout(aspetta,100)})();
+  var p=document.getElementById('cc_open');if(p)p.onclick=function(e){e.preventDefault();window.googlefc=window.googlefc||{};googlefc.callbackQueue=googlefc.callbackQueue||[];googlefc.callbackQueue.push(googlefc.showRevocationMessage)};
 })();
 </script>
 <script>
