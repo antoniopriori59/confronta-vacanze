@@ -29,3 +29,15 @@ export function linkMesi(sd,m,aptOk,attivo){
   return (righe?`<h3 class="csub">📅 ${esc(m.n)} mese per mese</h3>${righe}`:'')+(attivo==='guida'?'':`<p class="mlink"><a href="/vacanze/${sd}/guida">Quando andare ${pa(m.n)}: clima, temperatura del mare, documenti e fuso orario</a></p>`);
 }
 export const STILE_MESI=`<style>.mmese .mlink{line-height:1.9;margin:6px 0}.mmese .mlink a{color:var(--lag);font-weight:600}.mmese .mlink span{font-weight:800;text-decoration:underline}.mmese ul.prop{list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}.mmese ul.prop li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.mmese ul.prop b{display:block}.mmese .facts2{display:grid;gap:6px;margin:8px 0 0;padding-left:18px}</style>`;
+
+// Proposte di un mese per meta e aeroporto: una per tour operator (prima partenza del mese). Vuoto se il mese non ha ancora prezzi.
+export function proposteMese(key,A,mi,CAL,CALM,oggi=new Date()){
+  const pad=n=>String(n).padStart(2,'0'),mese=MESI[mi],anno=oggi.getUTCFullYear()+(mi<oggi.getUTCMonth()?1:0),ym=`${anno}-${pad(mi+1)}`;
+  const sett=((CAL||{})[key]||{})[A.c]||{},prop={};
+  const nelMese=x=>{const t=String(x.d||'').toLowerCase().match(new RegExp(MESI.join('|')));return !t||t[0]===mese};
+  const prev=`${mi===0?anno-1:anno}-${pad(mi===0?12:mi)}`;
+  for(const w of Object.keys(sett).sort()) if(w.slice(0,7)===ym||w.slice(0,7)===prev) for(const [op,x] of Object.entries(sett[w]||{})) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
+  const mm=(((CALM||{})[key]||{})[A.c]||{})[ym]||{};
+  for(const [op,x] of Object.entries(mm)) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
+  return prop;
+}

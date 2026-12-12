@@ -1,6 +1,6 @@
 import {paginaGuida} from '../../_guidaPagina.js';
 import {gruppoDi} from '../../_gruppi.js';
-import {slug,leggi,esc,pa,MESI,APTS,linkMesi,combinazioni,STILE_MESI} from '../../_meta.js';
+import {slug,leggi,esc,pa,MESI,APTS,linkMesi,combinazioni,STILE_MESI,proposteMese} from '../../_meta.js';
 class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
 class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
 const eur=p=>{const [i,d]=(Number.isInteger(p)?String(p):p.toFixed(2)).split('.');return i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:'')+'\u00a0€'};
@@ -27,12 +27,7 @@ export async function onRequestGet({request,env,params}){
   if(!ok.includes(a)) return Response.redirect(new URL('/vacanze/'+sd,request.url).toString(),302);
   const mese=MESI[mi],oggi=new Date(),anno=oggi.getUTCFullYear()+(mi<oggi.getUTCMonth()?1:0),ym=`${anno}-${pad(mi+1)}`;
   // un esempio per tour operator: la prima partenza disponibile del mese
-  const sett=((CAL||{})[key]||{})[A.c]||{},prop={};
-  const nelMese=x=>{const t=String(x.d||'').toLowerCase().match(new RegExp(MESI.join('|')));return !t||t[0]===mese};
-  const prev=`${mi===0?anno-1:anno}-${pad(mi===0?12:mi)}`;
-  for(const w of Object.keys(sett).sort()) if(w.slice(0,7)===ym||w.slice(0,7)===prev) for(const [op,x] of Object.entries(sett[w]||{})) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
-  const mm=(((CALM||{})[key]||{})[A.c]||{})[ym]||{};
-  for(const [op,x] of Object.entries(mm)) if(x&&x.p&&!prop[op]&&nelMese(x)) prop[op]=x;
+  const prop=proposteMese(key,A,mi,CAL,CALM,oggi);
   const ops=Object.keys(prop).sort((x,y)=>x.localeCompare(y,'it'));
   const titolo=`${m.n} ${am(mese)} da ${A.cit}: le proposte di 8 tour operator | Confronta Vacanze`;
   const h1=`${m.n} ${am(mese)} da ${A.cit}`;
@@ -75,7 +70,7 @@ export async function onRequestGet({request,env,params}){
     .on('#t_tit',new Testo(h1+': le proposte di 8 tour operator'))
     .on('#t_intro',new Testo(intro))
     .on('main.band',{element(e){e.after(b,{html:true})}})
-    .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)};window.CV_APT=${JSON.stringify(A.c)};window.CV_DATA=${JSON.stringify(data)}</script>`,{html:true});e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Confronta Vacanze',item:'https://confrontavacanze.it/'},{'@type':'ListItem',position:2,name:m.n,item:'https://confrontavacanze.it/vacanze/'+sd},{'@type':'ListItem',position:3,name:`${cap(mese)} da ${A.cit}`,item:url}]}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
+    .on('head',{element(e){if(!ops.length)e.append('<meta name="robots" content="noindex,follow">',{html:true});e.append(`<script>window.CV_DEST=${JSON.stringify(key)};window.CV_APT=${JSON.stringify(A.c)};window.CV_DATA=${JSON.stringify(data)}</script>`,{html:true});e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Confronta Vacanze',item:'https://confrontavacanze.it/'},{'@type':'ListItem',position:2,name:m.n,item:'https://confrontavacanze.it/vacanze/'+sd},{'@type':'ListItem',position:3,name:`${cap(mese)} da ${A.cit}`,item:url}]}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
     .transform(base);
   const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');
   return new Response(out.body,{status:200,headers:h});
