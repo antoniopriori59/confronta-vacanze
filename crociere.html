@@ -151,15 +151,26 @@ h2{font-size:26px;margin-bottom:6px}
     <p><a href="/">Vacanze: le proposte di 8 tour operator</a> · <a href="/privacy">Privacy e cookie</a> · <a href="#" id="cc_open">Preferenze cookie</a></p>
   </div>
 </footer>
+<div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
+  <p>Usiamo cookie di statistica (Google Analytics) per capire come viene usato il sito. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
+  <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
+</div>
 <script>
 /* Consenso cookie e Google Analytics: stessa scelta e stesso ID della home (la scelta fatta in una pagina vale anche nell'altra) */
 (function(){
-  /* Consenso: messaggio certificato di Google (AdSense, Privacy e messaggi). Google Analytics parte solo se il visitatore ha dato il consenso (finalità 1 e fornitore Google). */
-  var ID='G-W32Q16R0QW';
+  /* Consenso: se il messaggio certificato di Google (AdSense, Privacy e messaggi) è attivo vale quello; se entro 4 secondi non compare, si usa il banner del sito (chiave cv_consenso). Google Analytics parte solo con il consenso. */
+  var ID='G-W32Q16R0QW',K='cv_consenso',cc=document.getElementById('cc'),tcf=0;
+  function get(){try{return localStorage.getItem(K)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(K,v)}catch(e){}}
   function ga(){if(window.__ga)return;window.__ga=1;var s=document.createElement('script');s.async=1;s.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',ID,{anonymize_ip:true})}
   function ok(tc){return tc&&tc.purpose&&tc.purpose.consents&&tc.purpose.consents[1]&&tc.vendor&&tc.vendor.consents&&tc.vendor.consents[755]}
-  var n=0;(function aspetta(){if(typeof window.__tcfapi==='function'){window.__tcfapi('addEventListener',2,function(tc,s){if(s&&(tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete')){if(ok(tc))ga();else if(window.__ga)location.reload()}})}else if(n++<100)setTimeout(aspetta,100)})();
-  var p=document.getElementById('cc_open');if(p)p.onclick=function(e){e.preventDefault();window.googlefc=window.googlefc||{};googlefc.callbackQueue=googlefc.callbackQueue||[];googlefc.callbackQueue.push(googlefc.showRevocationMessage)};
+  function show(){if(cc)cc.style.display='flex'}
+  function hide(){if(cc)cc.style.display='none'}
+  var v=get();if(v==='si')ga();
+  var n=0;(function aspetta(){if(typeof window.__tcfapi==='function'){window.__tcfapi('addEventListener',2,function(tc,s){if(s&&tc&&(tc.eventStatus==='cmpuishown'||tc.eventStatus==='tcloaded'||tc.eventStatus==='useractioncomplete')){tcf=1;hide();if(tc.eventStatus!=='cmpuishown'){if(ok(tc))ga();else if(window.__ga&&get()!=='si')location.reload()}}})}else if(n++<40)setTimeout(aspetta,100)})();
+  setTimeout(function(){if(!tcf&&get()==null)show()},4000);
+  if(cc){document.getElementById('cc_si').onclick=function(){set('si');hide();ga()};document.getElementById('cc_no').onclick=function(){set('no');hide();if(window.__ga)location.reload()}}
+  var p=document.getElementById('cc_open');if(p)p.onclick=function(e){e.preventDefault();if(tcf){window.googlefc=window.googlefc||{};googlefc.callbackQueue=googlefc.callbackQueue||[];googlefc.callbackQueue.push(googlefc.showRevocationMessage)}else show()};
 })();
 /* Clic sulle compagnie: conteggio anonimo (senza cookie), Google Analytics solo con consenso e, nell'app, apertura nel browser interno */
 (function(){var C=window.Capacitor,NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform());
