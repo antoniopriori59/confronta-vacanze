@@ -359,11 +359,11 @@ html.casa.annuncio .brand{padding-bottom:28px}
 </main>
 <script>if(window.CV_DEST){(function(){
 /* Pagine delle mete: prima i prezzi. Dopo la testata vengono subito le proposte; il modulo per cambiare ricerca va sotto le proposte e la mappa in fondo alla pagina. */
-var main=document.querySelector('main.band'),foot=document.querySelector('footer.foot');
+var main=document.querySelector('main.band');
 var c=document.createElement('section');c.className='band hero';c.id='cambia';c.innerHTML='<div class="wrap"><h2>Cambia aeroporto, data o persone</h2></div>';
 var w=c.firstChild;['nav.modi','#f','#voce','#copert'].forEach(function(q){var e=document.querySelector(q);if(e)w.appendChild(e)});
 main.after(c);
-var m=document.getElementById('hmap');if(m&&foot){var s=document.createElement('section');s.className='band';s.id='mappa';s.innerHTML='<div class="wrap"><h2>La mappa</h2></div>';s.firstChild.appendChild(m);foot.before(s)}
+document.addEventListener('DOMContentLoaded',function(){var foot=document.querySelector('footer.foot'),m=document.getElementById('hmap');if(m&&foot){var s=document.createElement('section');s.className='band';s.id='mappa';s.innerHTML='<div class="wrap"><h2>La mappa</h2></div>';s.firstChild.appendChild(m);foot.before(s)}});
 var ris=document.getElementById('ris'),d=document.getElementById('dapr'),v=document.getElementById('dapr_v');
 function agg(){var q=window.__q,p=window.__min;if(!q||!isFinite(p)){d.hidden=true;return}var a=document.getElementById('apt'),an=a&&a.selectedOptions[0]?a.selectedOptions[0].textContent:'';
 v.innerHTML='Da '+Math.round(p/2).toLocaleString('it-IT')+' € <small>a persona · volo + '+q.notti+' notti'+(an?' da '+an:'')+'</small>';d.hidden=false}
