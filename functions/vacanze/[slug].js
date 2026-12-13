@@ -28,6 +28,7 @@ export async function onRequestGet({request,env,params}){
     .on('#t_tit',new Testo(`Vacanze ${pa(m.n)}: le proposte di 8 tour operator`))
     .on('#t_intro',new Testo(intro))
     .on('main.band',{element(e){if(blocco)e.after(blocco,{html:true})}})
+    .on('#mappa-casa',{element(e){e.remove()}})
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)}</script>`,{html:true});const f=faqDati(m);if(f.length)e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:f.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
     .transform(base);
   const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');

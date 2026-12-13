@@ -70,6 +70,7 @@ export async function onRequestGet({request,env,params}){
     .on('#t_tit',new Testo(h1+': le proposte di 8 tour operator'))
     .on('#t_intro',new Testo(intro))
     .on('main.band',{element(e){e.after(b,{html:true})}})
+    .on('#mappa-casa',{element(e){e.remove()}})
     .on('head',{element(e){if(!ops.length)e.append('<meta name="robots" content="noindex,follow">',{html:true});e.append(`<script>window.CV_DEST=${JSON.stringify(key)};window.CV_APT=${JSON.stringify(A.c)};window.CV_DATA=${JSON.stringify(data)}</script>`,{html:true});e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Confronta Vacanze',item:'https://confrontavacanze.it/'},{'@type':'ListItem',position:2,name:m.n,item:'https://confrontavacanze.it/vacanze/'+sd},{'@type':'ListItem',position:3,name:`${cap(mese)} da ${A.cit}`,item:url}]}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
     .transform(base);
   const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');
