@@ -416,11 +416,12 @@ document.getElementById('dapr_a').onclick=function(e){e.preventDefault();main.sc
 
 <section class="band" id="lastminute" hidden>
   <div class="wrap">
-    <h2>Last minute</h2>
-    <p class="mute">Le partenze delle prossime tre settimane da Milano e Roma, prezzi a persona (2 adulti, 7 notti). Tocca una proposta per vedere tutte le offerte dei tour operator.</p>
+    <h2>Last minute: si parte entro 3 settimane</h2>
+    <p class="mute">Le proposte più convenienti in partenza da Milano e Roma nelle prossime tre settimane, una per meta, dalla più economica. Prezzi a persona, volo e albergo compresi (2 adulti, 7 notti). Tocca una proposta per confrontare tutti i tour operator.</p>
     <div class="lm" id="lmgrid"></div>
   </div>
 </section>
+<script>if(!window.CV_DEST){var lm=document.getElementById('lastminute'),hd=document.querySelector('header.hero');if(lm&&hd)hd.after(lm)}</script>
 
 <section class="band cruise" id="crociere">
   <div class="wrap">
@@ -759,8 +760,8 @@ function lastMinute(){
   const oggi=new Date();oggi.setHours(12,0,0,0);const lim=new Date(oggi);lim.setDate(lim.getDate()+21);
   const w0=wk(iso_(oggi)),w1=iso_(lim);const tutti=[];
   for(const [k,ap] of Object.entries(CAL||{})){if(!META[k])continue;for(const [apt,ws] of Object.entries(ap||{})){if(!APT.some(a=>a.c===apt))continue;for(const [w,ops] of Object.entries(ws||{})){if(w<w0||w>w1)continue;for(const [op,o] of Object.entries(ops||{})){if(!o||!o.p)continue;const d=offData(o.d);if(d&&new Date(d+'T12:00:00')<oggi)continue;tutti.push({k,apt,op,o,d})}}}}
-  tutti.sort((a,b)=>String(a.d||a.w).localeCompare(String(b.d||b.w))||a.k.localeCompare(b.k));const visti=new Set(),sel=[];
-  for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===6)break}
+  tutti.sort((a,b)=>a.o.p-b.o.p||String(a.d||a.w).localeCompare(String(b.d||b.w)));const visti=new Set(),sel=[];
+  for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===8)break}
   $('#lastminute').hidden=!sel.length;
   $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>da ${APN(t.apt)} · ${t.o.d}</small><span class="p">${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>${t.o.h} · ${t.op}</small></button>`).join('');
   window.__lm=sel;
