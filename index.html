@@ -312,6 +312,13 @@ html.casa .copert{background:rgba(0,0,0,.38);backdrop-filter:blur(6px);font-size
 html.casa.annuncio .hero{min-height:0}
 html.casa.annuncio .brand{padding-bottom:28px}
 @media(max-width:600px){html.casa.annuncio .hero{background-size:cover;background-position:center}html.casa.annuncio .hero::before{height:auto;bottom:0;background:linear-gradient(180deg,rgba(3,25,30,.55),rgba(3,25,30,.35))}html.casa.annuncio .brand{padding-bottom:20px}}
+/* Home senza foto: testata semplice blu laguna con il modulo di ricerca, sotto i last minute */
+html.casa .hero{background:var(--lag)!important;background-image:none!important;min-height:0!important;padding-top:28px;padding-bottom:36px}
+html.casa .hero::before{display:none!important}
+html.casa .brand{margin-bottom:12px!important;padding-bottom:0!important}
+html.casa .hero h1{font-size:clamp(26px,4vw,40px)!important;text-shadow:none!important}
+html.casa .hero p{text-shadow:none!important}
+@media(max-width:600px){html.casa #t_intro{display:none}html.casa .hero .brand{display:none}}
 </style>
 </head>
 <body>
