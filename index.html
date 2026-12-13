@@ -330,6 +330,12 @@ html.casa form{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!importan
 html.casa .voce{display:none!important}
 .lm b{font:800 22px/1.2 Manrope,Inter,sans-serif!important;letter-spacing:-.01em}
 @media(max-width:600px){.lm b{font-size:20px!important}}
+.cvbrand{display:block;color:var(--lag);text-decoration:none;font:600 clamp(32px,5vw,46px)/1.05 Manrope,sans-serif;letter-spacing:-.02em;margin:0 0 8px}.cvbrand b{font-weight:800}
+.cvclaim{font-size:17px;margin:0 0 16px;max-width:62ch}
+.aptsw{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 22px}.aptsw span{font-weight:700}
+.aptsw button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
+.aptsw button[aria-pressed=true]{background:var(--lag);color:#fff;border-color:var(--lag)}
+.lm .fx{font-size:13px;font-weight:600;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -784,14 +790,22 @@ function faqRender(k){
   $('#faqlist').innerHTML=f.map((x,i)=>`<details${i===0?' open':''}><summary>${x.q}</summary><p>${x.a}</p></details>`).join('');
 }
 function metePrezzi(){
-  /* Home: un tasto per meta con il prezzo più basso dei prossimi 3 mesi; tocchi e vedi subito il confronto dei tour operator */
-  if(window.CV_DEST)return;const oggi=iso_(new Date()),fino=iso(DMAX),w0=wk(oggi),best={};
-  for(const [k,ap] of Object.entries(CAL||{})){if(!META[k])continue;for(const [apt,ws] of Object.entries(ap||{})){if(!APT.some(a=>a.c===apt))continue;for(const [w,ops] of Object.entries(ws||{})){if(w<w0||w>fino)continue;for(const [op,o] of Object.entries(ops||{})){if(!o||!o.p)continue;const d=offData(o.d);if(d&&d<oggi)continue;if(!best[k]||o.p<best[k].o.p)best[k]={k,apt,op,o,d}}}}}
-  const v=Object.values(best).sort((a,b)=>a.o.p-b.o.p);if(!v.length)return;
+  /* Home: in testa cosa confrontiamo; scelta dell'aeroporto; per ogni meta il prezzo più basso, la forbice tra i tour operator e quanti sono. Un tocco e si vede il confronto. */
+  if(window.CV_DEST)return;const oggi=iso_(new Date()),fino=iso(DMAX),w0=wk(oggi);
+  let apt=window.__aptH||$('#apt').value;if(!APT.some(x=>x.c===apt))apt='MXP';window.__aptH=apt;
+  const per={};
+  for(const [k,ap] of Object.entries(CAL||{})){if(!META[k])continue;const ws=(ap||{})[apt];if(!ws)continue;for(const [w,ops] of Object.entries(ws)){if(w<w0||w>fino)continue;for(const [op,o] of Object.entries(ops||{})){if(!o||!o.p)continue;const d=offData(o.d);if(d&&d<oggi)continue;per[k]=per[k]||{};if(!per[k][op]||o.p<per[k][op].o.p)per[k][op]={k,apt,op,o,d}}}}
+  const v=Object.entries(per).map(([k,ops])=>{const l=Object.values(ops).sort((x,y)=>x.o.p-y.o.p);return {k,best:l[0],max:l[l.length-1].o.p,n:l.length}}).sort((x,y)=>x.best.o.p-y.best.o.p);
   let sec=document.getElementById('tutte');if(!sec){sec=document.createElement('section');sec.className='band';sec.id='tutte';const lm=document.getElementById('lastminute');if(lm)lm.before(sec);else document.querySelector('header.hero').before(sec)}
-  const br=document.querySelector('.lmbrand');if(br)br.remove();sec.innerHTML=`<div class="wrap"><a class="lmbrand" href="/"><b>Confronta</b>Vacanze</a><h2>Scegli la meta e vedi i prezzi</h2><p class="mute">Il prezzo più basso trovato nei prossimi 3 mesi, a persona, volo e albergo compresi. Tocca una meta per confrontare tutti i tour operator.</p><div class="lm" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>da ${APN(t.apt)} · ${t.o.d}</small></button>`).join('')}</div></div>`;
+  const br=document.querySelector('#lastminute .lmbrand');if(br)br.remove();
+  const ops='Alpitour, Eden Viaggi, Francorosso, Futura, I Grandi Viaggi, Nicolaus, Valtur e Veratour';
+  sec.innerHTML=`<div class="wrap"><a class="cvbrand" href="/"><b>Confronta</b>Vacanze</a><p class="cvclaim">Confronta i prezzi di 8 tour operator: ${ops}. Volo e albergo, prezzi a persona, aggiornati ogni settimana.</p>
+  <div class="aptsw" role="group" aria-label="Aeroporto di partenza"><span>Parto da</span>${APT.map(x=>`<button type="button" data-a="${x.c}" aria-pressed="${x.c===apt}">${x.n.split(' ')[0]}</button>`).join('')}</div>
+  <h2>Scegli la meta e vedi i prezzi</h2><p class="mute">Per ogni meta il prezzo più basso trovato nei prossimi 3 mesi con partenza da ${APN(apt)}, e la differenza tra i tour operator. Tocca una meta per confrontarli tutti.</p>
+  <div class="lm" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span>${t.n>1?`<span class="fx">fino a ${eur(Math.round(t.max/2))} · ${t.n} tour operator a confronto</span>`:`<span class="fx">1 tour operator</span>`}<small>${t.best.o.d} · ${t.best.op}</small></button>`).join('')}</div></div>`;
   window.__tutte=v;
-  sec.querySelector('#tgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=window.__tutte[+b.dataset.i];if(!t)return;$('#tipo').value='';fillMeta();$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d&&t.d>=oggi&&t.d<=fino)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();cerca&&cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
+  sec.querySelector('.aptsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;window.__aptH=b.dataset.a;$('#apt').value=b.dataset.a;metePrezzi()});
+  sec.querySelector('#tgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__tutte[+b.dataset.i]||{}).best;if(!t)return;$('#tipo').value='';fillMeta();$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d&&t.d>=oggi&&t.d<=fino)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();cerca&&cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 function lastMinute(){
   const oggi=new Date();oggi.setHours(12,0,0,0);const lim=new Date(oggi);lim.setDate(lim.getDate()+21);
