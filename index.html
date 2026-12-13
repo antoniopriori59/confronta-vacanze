@@ -336,6 +336,7 @@ html.casa .voce{display:none!important}
 .aptsw button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
 .aptsw button[aria-pressed=true]{background:var(--lag);color:#fff;border-color:var(--lag)}
 .lm .fx{font-size:13px;font-weight:600;color:var(--ink)}
+.lm .hot{align-self:flex-start;font:700 12px Inter,sans-serif;background:var(--cor);color:#fff;border-radius:999px;padding:3px 10px;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -804,6 +805,7 @@ function metePrezzi(){
   <h2>Scegli la meta e vedi i prezzi</h2><p class="mute">Tocca una meta per confrontare i tour operator.</p>
   <div class="lm" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span><small>${t.best.o.d}</small></button>`).join('')}</div></div>`;
   window.__tutte=v;
+  fetch('/api/top').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.meta)return;const i=v.findIndex(t=>META[t.k].n===j.meta);const b=i>=0&&sec.querySelector(`#tgrid button[data-i="${i}"] b`);if(b)b.insertAdjacentHTML('beforebegin','<span class="hot">🔥 La più cercata</span>')}).catch(()=>{});
   sec.querySelector('#tgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__tutte[+b.dataset.i]||{}).best;if(!t)return;$('#tipo').value='';fillMeta();$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d&&t.d>=oggi&&t.d<=fino)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();cerca&&cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 }
 function lastMinute(){
