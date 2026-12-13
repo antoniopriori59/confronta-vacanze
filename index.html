@@ -192,6 +192,8 @@ select:focus-visible,input:focus-visible,a:focus-visible,button:focus-visible{ou
 .avv .ok{background:var(--lag);color:#fff;border:0;border-radius:9px;padding:9px 14px;font:700 14px Inter,sans-serif;cursor:pointer}
 .avv .msg{flex:1 1 100%;font-size:14px;color:var(--mute);margin:0}
 #lastminute h2,#destinazioni h2{font-size:30px}
+.lmbrand{display:block;margin:0 0 14px;color:var(--lag);text-decoration:none;font:600 19px Manrope,sans-serif}.lmbrand b{font-weight:800}
+html.casa #lastminute{padding-top:24px}
 
 /* Crociere: switch nel modulo e sezione dedicata */
 .modi{display:inline-flex;gap:4px;margin-top:24px;padding:4px;background:rgba(255,255,255,.12);border-radius:999px}
@@ -421,7 +423,7 @@ document.getElementById('dapr_a').onclick=function(e){e.preventDefault();main.sc
     <div class="lm" id="lmgrid"></div>
   </div>
 </section>
-<script>if(!window.CV_DEST){var lm=document.getElementById('lastminute'),hd=document.querySelector('header.hero');if(lm&&hd)hd.after(lm)}</script>
+<script>if(!window.CV_DEST){var lm=document.getElementById('lastminute'),hd=document.querySelector('header.hero');if(lm&&hd){hd.before(lm);var w=lm.querySelector('.wrap');if(w)w.insertAdjacentHTML('afterbegin','<a class="lmbrand" href="/"><b>Confronta</b>Vacanze</a>')}}</script>
 
 <section class="band cruise" id="crociere">
   <div class="wrap">
