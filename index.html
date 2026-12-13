@@ -399,7 +399,7 @@ main.after(c);
 document.addEventListener('DOMContentLoaded',function(){var foot=document.querySelector('footer.foot'),m=document.getElementById('hmap');if(m&&foot){var s=document.createElement('section');s.className='band';s.id='mappa';s.innerHTML='<div class="wrap"><h2>La mappa</h2></div>';s.firstChild.appendChild(m);foot.before(s)}});
 var ris=document.getElementById('ris'),d=document.getElementById('dapr'),v=document.getElementById('dapr_v');
 function agg(){var q=window.__q,p=window.__min;if(!q||!isFinite(p)){d.hidden=true;return}var a=document.getElementById('apt'),an=a&&a.selectedOptions[0]?a.selectedOptions[0].textContent:'';
-v.innerHTML='Da '+Math.round(p/2).toLocaleString('it-IT')+' € <small>a persona · volo + '+q.notti+' notti'+(an?' da '+an:'')+'</small>';d.hidden=false}
+v.innerHTML='Da '+Math.round(p/2).toLocaleString('it-IT')+' € <small>a persona · volo + '+q.notti+' notti</small>';d.hidden=false}
 if(ris){new MutationObserver(agg).observe(ris,{childList:true});agg()}
 document.getElementById('dapr_a').onclick=function(e){e.preventDefault();main.scrollIntoView({behavior:'smooth',block:'start'})};
 })()}</script>
@@ -450,7 +450,7 @@ document.getElementById('dapr_a').onclick=function(e){e.preventDefault();main.sc
 <section class="band" id="lastminute" hidden>
   <div class="wrap">
     <h2>Last minute: si parte entro 3 settimane</h2>
-    <p class="mute">Le proposte più convenienti in partenza da Milano e Roma nelle prossime tre settimane, una per meta, dalla più economica. Prezzi a persona, volo e albergo compresi (2 adulti, 7 notti). Tocca una proposta per confrontare tutti i tour operator.</p>
+    <p class="mute">Le proposte più convenienti in partenza nelle prossime tre settimane, una per meta, dalla più economica. Prezzi a persona, volo e albergo compresi (2 adulti, 7 notti). Tocca una proposta per confrontare tutti i tour operator.</p>
     <div class="lm" id="lmgrid"></div>
   </div>
 </section>
@@ -802,7 +802,7 @@ function metePrezzi(){
   sec.innerHTML=`<div class="wrap"><a class="cvbrand" href="/"><b>Confronta</b>Vacanze</a><p class="cvclaim">Confronta i prezzi di 8 tour operator: ${ops}. Volo e albergo, prezzi a persona, aggiornati ogni settimana.</p>
 
   <h2>Scegli la meta e vedi i prezzi</h2><p class="mute">Tocca una meta per confrontare i tour operator.</p>
-  <div class="lm" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span><small>da ${APN(t.best.apt)} · ${t.best.o.d}</small></button>`).join('')}</div></div>`;
+  <div class="lm" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span><small>${t.best.o.d}</small></button>`).join('')}</div></div>`;
   window.__tutte=v;
   sec.querySelector('#tgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__tutte[+b.dataset.i]||{}).best;if(!t)return;$('#tipo').value='';fillMeta();$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d&&t.d>=oggi&&t.d<=fino)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();cerca&&cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
 }
@@ -813,7 +813,7 @@ function lastMinute(){
   tutti.sort((a,b)=>a.o.p-b.o.p||String(a.d||a.w).localeCompare(String(b.d||b.w)));const visti=new Set(),sel=[];
   for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===8)break}
   $('#lastminute').hidden=!sel.length;
-  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>da ${APN(t.apt)} · ${t.o.d}</small><span class="p">${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>${t.o.h} · ${t.op}</small></button>`).join('');
+  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><b>${META[t.k].n}</b><small>${t.o.d}</small><span class="p">${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>${t.o.h} · ${t.op}</small></button>`).join('');
   window.__lm=sel;
 }
 $('#lmgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__lm||[])[+b.dataset.i];if(!t)return;$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();meteo();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
