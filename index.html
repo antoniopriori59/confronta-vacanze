@@ -337,12 +337,12 @@ html.casa .voce{display:none!important}
 .aptsw button[aria-pressed=true]{background:var(--lag);color:#fff;border-color:var(--lag)}
 .lm .fx{font-size:13px;font-weight:600;color:var(--ink)}
 .lm .hot{align-self:flex-start;font:700 12px Inter,sans-serif;background:var(--cor);color:#fff;border-radius:999px;padding:3px 10px;margin-bottom:4px}
-.lm.cta{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
-.lm.cta button{flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px}
-.lm.cta .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
-.lm.cta .vai{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--cor);color:#fff;font:700 15px Inter,sans-serif;white-space:nowrap}
-.lm.cta button:hover .vai{filter:brightness(1.08)}
-@media(max-width:420px){.lm.cta .vai{padding:0 12px;font-size:14px}}
+.lm.conbtn{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.lm.conbtn button{flex-direction:row!important;align-items:center;justify-content:space-between;gap:12px}
+.lm.conbtn .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lm.conbtn .vai{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--cor);color:#fff;font:700 15px Inter,sans-serif;white-space:nowrap}
+.lm.conbtn button:hover .vai{filter:brightness(1.08)}
+@media(max-width:420px){.lm.conbtn .vai{padding:0 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -809,7 +809,7 @@ function metePrezzi(){
   sec.innerHTML=`<div class="wrap"><a class="cvbrand" href="/"><b>Confronta</b>Vacanze</a><p class="cvclaim">Confronta i prezzi di 8 tour operator: ${ops}. Volo e soggiorno, prezzi a persona, aggiornati ogni settimana.</p>
 
   <h2>Scegli la meta e vedi i prezzi</h2><p class="mute">Tocca una meta per confrontare i tour operator.</p>
-  <div class="lm cta" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><span class="tx"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span><small>${t.best.o.d}</small></span><span class="vai">Vai alle offerte →</span></button>`).join('')}</div></div>`;
+  <div class="lm conbtn" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><span class="tx"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span><small>${t.best.o.d}</small></span><span class="vai">Vai alle offerte →</span></button>`).join('')}</div></div>`;
   window.__tutte=v;
   fetch('/api/top').then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.meta)return;const i=v.findIndex(t=>META[t.k].n===j.meta);const b=i>=0&&sec.querySelector(`#tgrid button[data-i="${i}"] b`);if(b)b.insertAdjacentHTML('beforebegin','<span class="hot">🔥 La più cercata</span>')}).catch(()=>{});
   sec.querySelector('#tgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__tutte[+b.dataset.i]||{}).best;if(!t)return;$('#tipo').value='';fillMeta();$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d&&t.d>=oggi&&t.d<=fino)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();cerca&&cerca();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -821,7 +821,7 @@ function lastMinute(){
   tutti.sort((a,b)=>a.o.p-b.o.p||String(a.d||a.w).localeCompare(String(b.d||b.w)));const visti=new Set(),sel=[];
   for(const t of tutti){if(visti.has(t.k))continue;visti.add(t.k);sel.push(t);if(sel.length===8)break}
   $('#lastminute').hidden=!sel.length;
-  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><span class="tx"><b>${META[t.k].n}</b><small>${t.o.d}</small><span class="p">${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>${t.o.h} · ${t.op}</small></span><span class="vai">Vai alle offerte →</span></button>`).join('');$('#lmgrid').classList.add('cta');
+  $('#lmgrid').innerHTML=sel.map((t,i)=>`<button type="button" data-i="${i}"><span class="tx"><b>${META[t.k].n}</b><small>${t.o.d}</small><span class="p">${eur(Math.round(t.o.p/2))} <small>a persona</small></span><small>${t.o.h} · ${t.op}</small></span><span class="vai">Vai alle offerte →</span></button>`).join('');$('#lmgrid').classList.add('conbtn');
   window.__lm=sel;
 }
 $('#lmgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=(window.__lm||[])[+b.dataset.i];if(!t)return;$('#meta').value=t.k;$('#apt').value=t.apt;if(t.d)$('#data').value=t.d;$('#notti').value='7';$('#adulti').value='2';render();meteo();$('#ris').scrollIntoView({behavior:'smooth',block:'start'})});
