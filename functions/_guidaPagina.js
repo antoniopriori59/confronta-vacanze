@@ -40,7 +40,7 @@ export async function paginaGuida({request,env,key,m,sd,CAL,CALM}){
     .on('meta[property="og:title"]',new Attr('content',titolo))
     .on('meta[property="og:image:alt"]',new Attr('content',titolo))
     .on('meta[property="og:description"]',new Attr('content',desc))
-    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+sd+'.png?v=3'))
+    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+sd+'.png?v=4'))
     .on('#t_tit',new Testo(h1))
     .on('#t_intro',new Testo(intro))
     .on('header.hero',{element(e){e.after(b,{html:true})}})

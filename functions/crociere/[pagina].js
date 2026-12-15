@@ -12,7 +12,7 @@ const navPorti=att=>`<p class="ml">${Object.entries(PORTI).map(([s,p])=>s===att?
 const FINE=`<p class="nota">Confronta Vacanze non vende crociere: date, itinerari e prezzi sono quelli pubblicati da Costa Crociere e MSC Crociere, e la prenotazione avviene sul loro sito o in agenzia di viaggi. I siti delle compagnie si aprono a parte.</p>`;
 export async function onRequestGet({request,env,params}){
   const p=String(params.pagina||''),mi=MESI.indexOf(p);
-  const og='https://confrontavacanze.it/og/crociere.png';
+  const og='https://confrontavacanze.it/og/crociere.png?v=6';
   if(mi>=0){
     const mese=p,zone=ZONE.filter(z=>z.mesi.includes(mi));
     const titolo=`Crociere ${am(mese)}: dove andare e da quali porti | Confronta Vacanze`;

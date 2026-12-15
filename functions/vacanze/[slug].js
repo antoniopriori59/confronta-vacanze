@@ -24,7 +24,7 @@ export async function onRequestGet({request,env,params}){
     .on('meta[property="og:title"]',new Attr('content',titolo))
     .on('meta[property="og:image:alt"]',new Attr('content',titolo))
     .on('meta[property="og:description"]',new Attr('content',desc))
-    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+params.slug+'.png?v=3'))
+    .on('meta[property="og:image"]',new Attr('content','https://confrontavacanze.it/og/'+params.slug+'.png?v=4'))
     .on('#t_tit',new Testo(`Vacanze ${pa(m.n)}: le proposte di 8 tour operator`))
     .on('#t_intro',new Testo(intro))
     .on('main.band',{element(e){if(blocco)e.after(blocco,{html:true})}})
