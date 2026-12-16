@@ -2,13 +2,6 @@
   "appId": "it.confrontavacanze.app",
   "appName": "Confronta Vacanze",
   "webDir": "www",
-  "server": {
-    "url": "https://confrontavacanze.it/?app=1",
-    "allowNavigation": [
-      "confrontavacanze.it"
-    ],
-    "errorPath": "offline.html"
-  },
   "ios": {
     "contentInset": "never",
     "backgroundColor": "#0a5c63",
@@ -21,6 +14,9 @@
         "sound",
         "alert"
       ]
+    },
+    "CapacitorHttp": {
+      "enabled": true
     }
   }
 }

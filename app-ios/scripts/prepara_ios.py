@@ -33,7 +33,7 @@ d = plistlib.loads(ip.read_bytes())
 d['CFBundleDisplayName'] = 'Confronta Vacanze'
 d['ITSAppUsesNonExemptEncryption'] = False
 d['UISupportedInterfaceOrientations'] = ['UIInterfaceOrientationPortrait']
-d['UIStatusBarStyle'] = 'UIStatusBarStyleLightContent'
+d['UIStatusBarStyle'] = 'UIStatusBarStyleDefault'
 ip.write_bytes(plistlib.dumps(d))
 # 4. iOS minimo 15 (richiesto dalle versioni recenti di Xcode), anche per le librerie (Pods)
 pb = pathlib.Path('ios/App/App.xcodeproj/project.pbxproj')

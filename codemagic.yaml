@@ -25,6 +25,7 @@ workflows:
       - name: Crea il progetto iOS
         working_directory: app-ios
         script: |
+          python3 scripts/estrai_motore.py
           npx cap add ios
           npx capacitor-assets generate --ios --assetPath resources
           python3 scripts/prepara_ios.py

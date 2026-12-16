@@ -1,2 +1,82 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Confronta Vacanze</title></head>
-<body style="margin:0;background:#0a5c63"><script>location.replace('https://confrontavacanze.it/?app=1')</script></body></html>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Confronta Vacanze</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="offline" class="offline" hidden>Sei offline: vedi i prezzi dell'ultimo aggiornamento scaricato.</div>
+
+<main id="viste">
+  <!-- Mete -->
+  <section class="vista" id="v-mete">
+    <header class="nav grande"><h1>Mete</h1><p class="sott">Le proposte di 8 tour operator</p></header>
+    <div class="contenuto">
+      <div class="segm" id="apt" role="tablist"></div>
+      <label class="cerca"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cerca una meta" autocomplete="off"></label>
+      <div id="elenco"></div>
+      <p class="nota" id="ril"></p>
+    </div>
+  </section>
+
+  <!-- Le mie mete -->
+  <section class="vista" id="v-mie" hidden>
+    <header class="nav grande"><h1>Le mie mete</h1><p class="sott">Salvate su questo iPhone, anche senza internet</p></header>
+    <div class="contenuto"><div id="mie"></div></div>
+  </section>
+
+  <!-- Avvisi -->
+  <section class="vista" id="v-avvisi" hidden>
+    <header class="nav grande"><h1>Avvisi prezzo</h1><p class="sott">Una notifica quando il prezzo scende</p></header>
+    <div class="contenuto"><div id="avvisi"></div></div>
+  </section>
+
+  <!-- Scheda della meta -->
+  <section class="vista scheda" id="v-scheda" hidden>
+    <header class="nav barra">
+      <button class="indietro" id="indietro" aria-label="Indietro"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="ind_t">Mete</span></button>
+      <div class="azioni">
+        <button id="b_salva" aria-label="Salva la meta"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button>
+        <button id="b_avv" aria-label="Avviso prezzo"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg></button>
+        <button id="b_cond" aria-label="Condividi"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></button>
+      </div>
+    </header>
+    <div class="contenuto">
+      <h1 class="titolo" id="s_tit"></h1>
+      <p class="sott" id="s_tipo"></p>
+      <div class="segm" id="s_apt"></div>
+      <h2 class="sez">Settimana di partenza</h2>
+      <div class="sett" id="s_sett"></div>
+      <div id="s_prop"></div>
+      <h2 class="sez">Clima</h2>
+      <div class="clima" id="s_clima"></div>
+      <p class="nota" id="s_nota"></p>
+    </div>
+  </section>
+</main>
+
+<nav class="tab" id="tab">
+  <button data-v="mete" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5z"/></svg><span>Mete</span></button>
+  <button data-v="mie"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>Le mie mete</span></button>
+  <button data-v="avvisi"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg><span>Avvisi</span></button>
+</nav>
+
+<!-- Foglio per creare un avviso -->
+<div class="velo" id="velo" hidden></div>
+<div class="foglio" id="foglio" hidden role="dialog" aria-modal="true" aria-labelledby="f_tit">
+  <div class="maniglia"></div>
+  <h2 id="f_tit">Avviso prezzo</h2>
+  <p class="sott" id="f_sott"></p>
+  <div class="stepper"><button id="f_meno" aria-label="Diminuisci">−</button><output id="f_val"></output><button id="f_piu" aria-label="Aumenta">+</button></div>
+  <p class="nota" id="f_msg">Prezzo a persona (2 adulti, 7 notti). Ricevi una notifica dopo l'aggiornamento settimanale dei prezzi, se una proposta scende sotto questa cifra.</p>
+  <button class="primario" id="f_ok">Attiva l'avviso</button>
+  <button class="secondario" id="f_annulla">Annulla</button>
+</div>
+
+<script src="motore.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
