@@ -4,16 +4,23 @@
   "webDir": "www",
   "server": {
     "url": "https://confrontavacanze.it/?app=1",
-    "allowNavigation": ["confrontavacanze.it"],
+    "allowNavigation": [
+      "confrontavacanze.it"
+    ],
     "errorPath": "offline.html"
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#0a5c63"
+    "backgroundColor": "#0a5c63",
+    "appendUserAgent": "ConfrontaVacanzeApp"
   },
   "plugins": {
     "PushNotifications": {
-      "presentationOptions": ["badge", "sound", "alert"]
+      "presentationOptions": [
+        "badge",
+        "sound",
+        "alert"
+      ]
     }
   }
 }
