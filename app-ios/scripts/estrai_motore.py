@@ -2,7 +2,8 @@
 # e li scrive in www/motore.js: l'app usa le stesse regole del sito, senza copiarle a mano.
 import pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parents[2]
-s = (root / 'index.html').read_text(encoding='utf-8')
+# dal 17/12/2026 le regole stanno in js/motore.js (prima erano dentro index.html)
+s = (root / 'js' / 'motore.js').read_text(encoding='utf-8')
 def tra(a, b):
     i = s.index(a); j = s.index(b, i)
     return s[i:j]
