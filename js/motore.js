@@ -167,7 +167,8 @@ $('#tipo').addEventListener('change',()=>{fillMeta();render();meteo()});
 $('#apt').innerHTML=APT.map(a=>`<option value="${a.c}">${a.n}</option>`).join('');
 $('#notti').innerHTML=[3,4,5,6,7,8,9,10,11,12,13,14].map(n=>`<option${n===7?' selected':''}>${n}</option>`).join('');
 const d0=new Date();d0.setDate(d0.getDate()+30);d0.setDate(d0.getDate()+((7-d0.getDay())%7));
-const DMAX=new Date();DMAX.setMonth(DMAX.getMonth()+3);
+const DPREZ=new Date();DPREZ.setMonth(DPREZ.getMonth()+6);/* prezzi verificati: prossimi 6 mesi */
+const DMAX=new Date();DMAX.setMonth(DMAX.getMonth()+12);/* si può cercare fino a 12 mesi */
 $('#data').value=iso(d0);$('#data').min=iso(new Date());$('#data').max=iso(DMAX);
 
 try{const v=JSON.parse(localStorage.getItem('cv')||'null');if(v){if(v.tipo!==undefined&&TIPI.some(x=>x[0]===v.tipo)){$('#tipo').value=v.tipo;fillMeta()}['meta','apt','notti','adulti'].forEach(k=>{if(v[k])$('#'+k).value=v[k]});if(v.data&&v.data<=iso(DMAX)&&v.data>=iso(new Date()))$('#data').value=v.data}}catch(e){}
@@ -247,7 +248,7 @@ function faqRender(k){
 }
 function metePrezzi(){
   /* Home: in testa cosa confrontiamo; scelta dell'aeroporto; per ogni meta il prezzo più basso, la forbice tra i tour operator e quanti sono. Un tocco e si vede il confronto. */
-  if(window.CV_DEST)return;const oggi=iso_(new Date()),fino=iso(DMAX),w0=wk(oggi);
+  if(window.CV_DEST)return;const oggi=iso_(new Date()),fino=iso(DPREZ),w0=wk(oggi);
   let apt=window.__aptH||$('#apt').value;if(!APT.some(x=>x.c===apt))apt='MXP';window.__aptH=apt;
   const per={};
   for(const [k,ap] of Object.entries(CAL||{})){if(!META[k])continue;for(const [ac,ws] of Object.entries(ap||{})){if(!APT.some(x=>x.c===ac))continue;for(const [w,ops] of Object.entries(ws||{})){if(w<w0||w>fino)continue;for(const [op,o] of Object.entries(ops||{})){if(!o||!o.p)continue;const d=offData(o.d);if(d&&d<oggi)continue;per[k]=per[k]||{};if(!per[k][op]||o.p<per[k][op].o.p)per[k][op]={k,apt:ac,op,o,d}}}}}
@@ -282,12 +283,12 @@ function render(){
   if(!q.data){$('#ris').innerHTML='<div class="empty">Scegli una data di partenza per vedere le proposte.</div>';return}
   $('#rtit').textContent=`${m.n} da ${a.n}`;
   $('#rsub').textContent=`${q.adulti} ${q.adulti==='1'?'adulto':'adulti'} · ${q.notti} notti · ogni pulsante apre le proposte del tour operator in una nuova scheda`;
-  const PX={};links(q).forEach(l=>PX[l.op]=getP(q,l.op));
+  const oltre=q.data>iso(DPREZ);const PX={};links(q).forEach(l=>PX[l.op]=oltre?null:getP(q,l.op));
   window.__q=q;window.__min=Math.min(...Object.values(PX).filter(g=>g&&g.r&&g.r.p).map(g=>g.r.p));
   const pz=o=>{const g=PX[o];return g&&g.r&&g.r.p?g.r.p:Infinity};const L=links(q).sort((x,y)=>(pz(x.op)-pz(y.op))||x.op.localeCompare(y.op,'it'));
   $('#ris').innerHTML=L.map(l=>{const g=PX[l.op],r=g&&g.r;return `<article class="pass">
     <div class="top"><h3>${l.op}</h3></div>
-    ${!r&&l.u&&!['Baobab'].includes(l.op)?`<div class="nop">Per ${MESIL[+q.data.slice(5,7)-1]} non abbiamo ancora un prezzo rilevato: lo trovi sul sito del tour operator.</div>`:''}${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(Math.round(r.p/2))}</div><div class="pp">a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
+    ${oltre&&l.u?`<div class="nop">Prezzi non ancora verificati: sono disponibili sul sito del tour operator.</div>`:!r&&l.u&&!['Baobab'].includes(l.op)?`<div class="nop">Per ${MESIL[+q.data.slice(5,7)-1]} non abbiamo ancora un prezzo rilevato: lo trovi sul sito del tour operator.</div>`:''}${r?`<div class="price${g.alt?' alt':''}"><div class="lbl">${g.mese?"Prezzo a partire da, nel mese":"Prezzo a partire da"} · partenza ${r.d} da ${APN(g.apt)}</div><div class="big">${eur(Math.round(r.p/2))}</div><div class="pp">a persona · ${r.d}</div><div class="hn">${r.h}</div>${r.x?`<div class="px">${r.x}</div>`:''}<div class="altn">Per le tue date e il tuo aeroporto il prezzo aggiornato è sul sito del tour operator.</div>${(()=>{const u=offLink(q.meta,l.op,r.d,g.apt);return u?`<a class="ol" href="${u}" target="_blank" rel="noopener">Apri questa offerta (${r.d}, da ${APN(g.apt)}) →</a>`:''})()}</div>`:''}
     <div class="body">
       <div class="row"><span>Volo da</span><span>${a.c}</span></div>
       <div class="row"><span>Date</span><span>${l.dt}</span></div>
@@ -295,7 +296,7 @@ function render(){
       <p class="note">${l.nota}</p>
       ${l.u?`<a class="cta" href="${l.u}" target="_blank" rel="noopener">Vedi le offerte ${l.op}</a>`:`<a class="cta" aria-disabled="true">Nessuna proposta per questa meta</a>`}
     </div></article>`}).join('');
-  $('#ril').textContent=`Prezzi a partire da, rilevati sui siti dei tour operator il ${RIL.data} (${String(RIL.cond).replace('prezzo totale','prezzo a persona')}). Per la tua ricerca il prezzo aggiornato è quello che trovi cliccando sul pulsante.`;
+  $('#ril').textContent=oltre?`Per le partenze dopo il ${DPREZ.getDate()===1?'1°':DPREZ.getDate()} ${MESIL[DPREZ.getMonth()]} ${DPREZ.getFullYear()} i prezzi non sono ancora verificati: sono disponibili sul sito del tour operator, cliccando sul pulsante.`:`Prezzi a partire da, rilevati sui siti dei tour operator il ${RIL.data} (${String(RIL.cond).replace('prezzo totale','prezzo a persona')}). Per la tua ricerca il prezzo aggiornato è quello che trovi cliccando sul pulsante.`;
   const mo=new Date(q.data+'T12:00:00').getMonth();
   $('#stit').textContent=`Quando andare ${pa(m.n)}`;
   $('#strip').innerHTML=m.tm.map((t,i)=>`<div class="${i===mo?'cur':''}" title="${MESIL[i]}: massime intorno ai ${t} °C">${MESI[i]}<small>${t}°</small></div>`).join('');
@@ -365,7 +366,7 @@ $('#mfil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function caldo(){const m=new Date().getMonth(),v=Object.keys(EXTRA).filter(k=>META[k]).sort((a,b)=>EXTRA[b].mare[m]-EXTRA[a].mare[m]).slice(0,5);if(!v.length)return;
   $('#caldo').innerHTML=`<div class="tipo"><h3>🌊 Dove il mare è più caldo a ${MESIL[m]}</h3><p>Le cinque mete con l'acqua più calda in questo mese, in media.</p><div class="dest">${v.map(k=>`<a href="/vacanze/${slug(META[k].n)}"><b>${META[k].n}</b><span>${String(EXTRA[k].mare[m]).replace('.',',')}° in media</span></a>`).join('')}</div></div>`}
 function dlist(){dgrid();$('#dlist').innerHTML='<strong>Destinazioni:</strong> '+Object.values(META).map(m=>`<a href="/vacanze/${slug(m.n)}">${m.n}</a>`).join(' · ')}
-function copertura(){const el=$('#copert');el.innerHTML=`<b>I prezzi si riferiscono alle partenze dei prossimi 3 mesi</b>, fino al ${DMAX.getDate()===1?'1°':DMAX.getDate()} ${MESIL[DMAX.getMonth()]} ${DMAX.getFullYear()}.`;el.hidden=false}
+function copertura(){const el=$('#copert');el.innerHTML=`<b>I prezzi si riferiscono alle partenze dei prossimi 6 mesi</b>, fino al ${DPREZ.getDate()===1?'1°':DPREZ.getDate()} ${MESIL[DPREZ.getMonth()]} ${DPREZ.getFullYear()}. Per le date successive li trovi sul sito del tour operator.`;el.hidden=false}
 dlist();copertura();
 /* Preferiti (salvati nel browser) */
 const PK='cv_pref';
@@ -438,7 +439,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
     const k=trovaMeta(t);if(k){$('#meta').value=k;fatto.push(META[k].n)}else manca.push('la meta');
     const a=trovaApt(t);if(a){$('#apt').value=a;fatto.push('da '+APT.find(x=>x.c===a).n)}
     const d=trovaData(t);if(d){const mx=new Date(DMAX);mx.setHours(0,0,0,0);const mn=new Date();mn.setHours(0,0,0,0);
-      if(d>mx)m.dataset.extra=' I prezzi arrivano solo ai prossimi 3 mesi.';else{const v=d<mn?mn:d;$('#data').value=iso(v);fatto.push('dal '+(v.getDate()===1?'1°':v.getDate())+' '+MESIL[v.getMonth()])}}
+      if(d>mx)m.dataset.extra=' Si può cercare fino a 12 mesi da oggi.';else{const v=d<mn?mn:d;$('#data').value=iso(v);fatto.push('dal '+(v.getDate()===1?'1°':v.getDate())+' '+MESIL[v.getMonth()])}}
     const nn=trovaNotti(t);if(nn&&nn>=3&&nn<=14){$('#notti').value=String(nn);fatto.push(nn+' notti')}
     const ad=trovaAdulti(t);if(ad&&ad>=1&&ad<=4){$('#adulti').value=String(ad);fatto.push(ad===1?'1 adulto':ad+' adulti')}
     return {k,fatto,manca}}
