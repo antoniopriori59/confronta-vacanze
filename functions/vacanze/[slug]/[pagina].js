@@ -29,9 +29,11 @@ export async function onRequestGet({request,env,params}){
   // un esempio per tour operator: la prima partenza disponibile del mese
   const prop=proposteMese(key,A,mi,CAL,CALM,oggi);
   const ops=Object.keys(prop).sort((x,y)=>x.localeCompare(y,'it'));
-  const titolo=`${m.n} ${am(mese)} da ${A.cit}: le proposte di 8 tour operator | Confronta Vacanze`;
-  const h1=`${m.n} ${am(mese)} da ${A.cit}`;
-  const desc=`Vacanze ${pa(m.n)} ${am(mese)} con volo da ${A.n}: le proposte di 8 tour operator in un'unica ricerca, con il clima di ${mese}, il volo e i documenti.`;
+  // prezzo "da": il più basso tra gli esempi mostrati nella pagina, a persona
+  const da=ops.length?Math.round(Math.min(...ops.map(o=>prop[o].p))/2):0;
+  const titolo=da?`${m.n} ${am(mese)} ${anno} da ${A.cit}: da ${eur(da)} a persona | Confronta Vacanze`:`${m.n} ${am(mese)} da ${A.cit}: le proposte di 8 tour operator | Confronta Vacanze`;
+  const h1=`Confronta vacanze ${m.n} ${am(mese)} da ${A.cit}`;
+  const desc=`Confronta vacanze ${pa(m.n)} ${am(mese)} con volo da ${A.n}: le proposte di 8 tour operator${da?`, da ${eur(da)} a persona`:''}. Prezzi aggiornati ogni settimana, con il clima di ${mese}, il volo e i documenti.`;
   const intro=`Le proposte di 8 tour operator per ${m.n} ${am(mese)}, con volo da ${A.n}: scegli data, notti e persone e vai direttamente alle offerte. Ogni proposta è diversa per albergo e trattamento. Più sotto trovi un esempio per ogni tour operator, il clima di ${mese} e le informazioni utili.`;
   const url=`https://confrontavacanze.it/vacanze/${sd}/${mese}-da-${a}`;
   const tm=Array.isArray(m.tm)?m.tm:null,prec=MESI[(mi+11)%12],succ=MESI[(mi+1)%12];
