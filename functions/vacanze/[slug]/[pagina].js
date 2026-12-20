@@ -38,15 +38,15 @@ export async function onRequestGet({request,env,params}){
   const url=`https://confrontavacanze.it/vacanze/${sd}/${mese}-da-${a}`;
   const tm=Array.isArray(m.tm)?m.tm:null,prec=MESI[(mi+11)%12],succ=MESI[(mi+1)%12];
   const cond=((RIL&&RIL.cond)||'2 adulti, 7 notti, prezzo a persona').replace(/volo da [^,]+/,'volo da '+A.n).replace('prezzo totale','prezzo a persona');
-  const quando=new Date(Date.UTC(anno,mi-3,1)),dalMese=MESI[quando.getUTCMonth()];
+  const quando=new Date(Date.UTC(anno,mi-6,1)),dalMese=MESI[quando.getUTCMonth()];
   let b=`${STILE_MESI}<section class="band mmese" id="mese"><div class="wrap"><h2>${esc(cap(m.n))} ${am(mese)} da ${esc(A.n)}</h2>`;
   if(ops.length){
     b+=`<h3 class="csub">🏝️ Un esempio per ogni tour operator</h3><ul class="prop">${ops.map(op=>{const x=prop[op];return `<li><b>${esc(op)}</b>${esc(x.h||'')}<br>${x.d?esc(x.d)+' · ':''}da ${eur(Math.round(x.p/2))} a persona</li>`}).join('')}</ul><p class="ril">Prezzi rilevati${(()=>{const r=ops.map(o=>prop[o].r).find(Boolean)||(RIL&&RIL.data);return r?(/^(8|11) /.test(r)?" l'":' il ')+esc(r):''})()} sui siti dei tour operator: ${esc(cond)}. Per ogni tour operator è indicata la prima partenza del mese: per le altre date e gli altri alberghi usa la ricerca qui sopra.</p>`;
   }else{
-    const vicino=Date.UTC(anno,mi,1)<=Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+3,oggi.getUTCDate());
+    const vicino=Date.UTC(anno,mi,1)<=Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+6,oggi.getUTCDate());
     const alt=Object.entries(APTS).find(([x])=>x!==a&&ok.includes(x));
     if(vicino) b+=`<p>Per ${mese}, al momento, i tour operator non hanno proposte per ${esc(m.n)} con volo da ${esc(A.n)}.${alt?` Puoi vedere le partenze <a href="/vacanze/${sd}/${mese}-da-${alt[0]}">da ${esc(alt[1].n)}</a> o un altro mese qui sotto.`:' Puoi provare un altro mese qui sotto.'} I prezzi si aggiornano ogni settimana.</p>`;
-    else b+=`<p>Le proposte per ${mese} vengono pubblicate circa 3 mesi prima della partenza: le trovi qui a partire da ${dalMese}. Intanto puoi leggere il clima e le informazioni utili.</p>`;
+    else b+=`<p>Le proposte per ${mese} vengono verificate circa 6 mesi prima della partenza: le trovi qui a partire da ${dalMese}; intanto i prezzi non ancora verificati sono disponibili sul sito del tour operator. Intanto puoi leggere il clima e le informazioni utili.</p>`;
   }
   b+=`<h3 class="csub">🌡️ Il clima ${am(mese)}</h3>`;
   if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).</p>`;
@@ -54,9 +54,9 @@ export async function onRequestGet({request,env,params}){
   if(f.length) b+=`<h3 class="csub">🧳 Informazioni utili</h3><ul class="facts2">${f.join('')}</ul>`;
   const gr=gruppoDi(key);if(gr)b+=`<p class="mlink"><a href="/confronto/${gr[0]}/${mese}">${esc(gr[1].n)} ${am(mese)}: le mete a confronto</a></p>`;
   b+=`<p class="mlink"><a href="/dove-andare/${mese}">Dove andare al caldo ${am(mese)}: tutte le mete con le temperature</a></p>`+linkMesi(sd,m,ok,mese+'-'+a)+`<p class="mlink"><a href="/vacanze/${sd}">Tutte le informazioni su ${esc(m.n)}</a></p></div></section>`;
-  // data di partenza preimpostata: la prima domenica del mese, se rientra nei prossimi 3 mesi
+  // data di partenza preimpostata: la prima domenica del mese, se rientra nei prossimi 12 mesi (ricerca possibile fino a 12 mesi)
   let dt=new Date(Date.UTC(anno,mi,1));while(dt.getUTCDay()!==0)dt.setUTCDate(dt.getUTCDate()+1);
-  const t0=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth(),oggi.getUTCDate()+1)),max=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+3,oggi.getUTCDate()));
+  const t0=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth(),oggi.getUTCDate()+1)),max=new Date(Date.UTC(oggi.getUTCFullYear(),oggi.getUTCMonth()+12,oggi.getUTCDate()));
   if(dt<t0){dt=new Date(t0);while(dt.getUTCDay()!==0)dt.setUTCDate(dt.getUTCDate()+1);if(dt.getUTCMonth()!==mi)dt=null}
   const data=dt&&dt<=max?dt.toISOString().slice(0,10):'';
   const base=await env.ASSETS.fetch(new URL('/',request.url));
