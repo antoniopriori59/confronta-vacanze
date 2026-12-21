@@ -1,5 +1,6 @@
 import {paginaGuida} from '../../_guidaPagina.js';
 import {gruppoDi} from '../../_gruppi.js';
+import {EXTRA} from '../../_guida.js';
 import {slug,leggi,esc,pa,MESI,APTS,linkMesi,combinazioni,STILE_MESI,proposteMese} from '../../_meta.js';
 class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
 class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
@@ -49,7 +50,7 @@ export async function onRequestGet({request,env,params}){
     else b+=`<p>Le proposte per ${mese} vengono verificate circa 6 mesi prima della partenza: le trovi qui a partire da ${dalMese}; intanto i prezzi non ancora verificati sono disponibili sul sito del tour operator. Intanto puoi leggere il clima e le informazioni utili.</p>`;
   }
   b+=`<h3 class="csub">🌡️ Il clima ${am(mese)}</h3>`;
-  if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).</p>`;
+  if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).${(EXTRA[key]||{}).ariaFonte?` <span class="mute">Fonte: ${esc(EXTRA[key].ariaFonte)}.</span>`:''}</p>`;
   const f=[];if(m.volo)f.push(`<li><b>Volo:</b> ${esc(m.volo)}</li>`);if(m.fuso)f.push(`<li><b>Fuso orario rispetto all'Italia:</b> ${esc(m.fuso)}</li>`);if(m.doc)f.push(`<li><b>Documenti per i cittadini italiani:</b> ${esc(m.doc)}. Prima di partire verifica sempre su viaggiaresicuri.it.</li>`);
   if(f.length) b+=`<h3 class="csub">🧳 Informazioni utili</h3><ul class="facts2">${f.join('')}</ul>`;
   const gr=gruppoDi(key);if(gr)b+=`<p class="mlink"><a href="/confronto/${gr[0]}/${mese}">${esc(gr[1].n)} ${am(mese)}: le mete a confronto</a></p>`;
