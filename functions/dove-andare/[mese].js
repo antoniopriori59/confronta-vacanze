@@ -23,7 +23,7 @@ export async function onRequestGet({request,env,params}){
   const url=`https://confrontavacanze.it/dove-andare/${mese}`;
   let b=`${STILE}<section class="band caldo" id="caldo"><div class="wrap">`;
   for(const [t,f] of gruppi){const l=mete.filter(f);if(l.length)b+=`<h2>${t}</h2><div class="cg">${l.map(scheda).join('')}</div>`}
-  b+=`<p class="ril">Aria: temperatura massima media del mese. Mare: temperatura media del mese. Valori medi indicativi. Fonte: climieviaggi.it (temperature massime medie in gran parte del periodo 1991-2020).</p>`;
+  b+=`<p class="ril">Aria: temperatura massima media del mese. Mare: temperatura media del mese. Valori medi indicativi. Fonti: normali climatiche ufficiali WMO 1991-2020 e climieviaggi.it; il dettaglio per ogni meta è nella sua pagina clima.</p>`;
   b+=`<h2>Le mete vicine a confronto</h2><p class="ml">${Object.entries(GRUPPI).map(([g,o])=>`<a href="/confronto/${g}/${mese}">${esc(o.n)}</a>`).join(' · ')}</p>`;
   b+=`<h2>Gli altri mesi</h2><p class="ml">${MESI.map(x=>x===mese?`<span aria-current="page">${x}</span>`:`<a href="/dove-andare/${x}">${x}</a>`).join(' · ')}</p></div></section>`;
   const faq=[{q:`Dove fa caldo ${am(mese)}?`,a:caldi.length?`Tra le mete di mare con volo da Milano e Roma, ${am(mese)} superano i 28 °C di massima: ${elenco(caldi)}.`:`${am(mese).charAt(0).toUpperCase()+am(mese).slice(1)} nessuna delle mete di Confronta Vacanze supera i 28 °C di massima.`}];

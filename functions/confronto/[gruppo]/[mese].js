@@ -30,7 +30,7 @@ export async function onRequestGet({request,env,params}){
   ];
   let b=`${STILE}<section class="band conf" id="confronto"><div class="wrap"><h2>${esc(g.n)} ${am(mese)}: le mete a confronto</h2><div class="tw"><table><thead><tr><th></th>${mete.map(x=>`<th>${esc(x.m.n)}</th>`).join('')}</tr></thead><tbody>${righe.map(([t,f])=>`<tr><th>${t}</th>${mete.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   b+=`<div class="cc2">${mete.map(x=>`<div class="cm"><h3>${esc(x.m.n)}</h3>${righe.map(([t,f])=>t==='Proposte'?`<p>${f(x).replace(/<br>/g,' · ')}</p>`:`<p><b>${t}:</b> ${f(x)}</p>`).join('')}</div>`).join('')}</div>`;
-  b+=`<p class="ril">Valori medi indicativi del mese, fonte climieviaggi.it. Documenti per i cittadini italiani: verifica sempre su viaggiaresicuri.it prima di partire.</p>`;
+  b+=`<p class="ril">Valori medi indicativi del mese (fonti: normali climatiche ufficiali WMO 1991-2020 e climieviaggi.it). Documenti per i cittadini italiani: verifica sempre su viaggiaresicuri.it prima di partire.</p>`;
   b+=`<h2>Gli altri mesi</h2><p class="ml">${MESI.map(x=>x===mese?`<span aria-current="page">${x}</span>`:`<a href="/confronto/${params.gruppo}/${x}">${x}</a>`).join(' · ')}</p>`;
   const altri=Object.entries(GRUPPI).filter(([s])=>s!==params.gruppo);
   b+=`<h2>Altri confronti ${am(mese)}</h2><p class="ml">${altri.map(([s,o])=>`<a href="/confronto/${s}/${mese}">${esc(o.n)}</a>`).join(' · ')} · <a href="/dove-andare/${mese}">Dove andare al caldo ${am(mese)}</a></p></div></section>`;
