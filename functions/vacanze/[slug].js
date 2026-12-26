@@ -1,4 +1,5 @@
 import {slug,leggi,esc,faqDati,pa,linkMesi,combinazioni,STILE_MESI} from '../_meta.js';
+import {sezioneConosci} from '../_conosci.js';
 class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
 const eur=p=>String(p).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'\u00a0€';
 class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
@@ -33,6 +34,7 @@ export async function onRequestGet({request,env,params}){
     .on('main.band',{element(e){if(blocco)e.after(blocco,{html:true})}})
     .on('#mappa-casa',{element(e){e.remove()}})
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)}</script>`,{html:true});const f=faqDati(m);if(f.length)e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:f.map(x=>({'@type':'Question',name:x.q,acceptedAnswer:{'@type':'Answer',text:x.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
+    .on('footer.foot',{element(e){const s=sezioneConosci(key,faqDati(m));if(s)e.before(s,{html:true})}})
     .transform(base);
   const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');
   return new Response(out.body,{status:200,headers:h});
