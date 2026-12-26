@@ -256,7 +256,7 @@ function metePrezzi(){
   let sec=document.getElementById('tutte');if(!sec){sec=document.createElement('section');sec.className='band';sec.id='tutte';const lm=document.getElementById('lastminute');if(lm)lm.before(sec);else document.querySelector('header.hero').before(sec)}
   const br=document.querySelector('#lastminute .lmbrand');if(br)br.remove();
   const ops='Alpitour, Eden Viaggi, Francorosso, Futura, I Grandi Viaggi, Nicolaus, Valtur e Veratour';
-  sec.innerHTML=`<div class="wrap"><a class="cvbrand" href="/"><b>Confronta</b>Vacanze</a><p class="cvclaim">Confronta i prezzi di 8 tour operator: ${ops}. Volo e soggiorno, prezzi a persona, aggiornati ogni settimana.</p>
+  sec.innerHTML=`<div class="wrap"><a class="cvbrand" href="/"><b>Confronta</b>Vacanze<span class="dotit">.it</span></a><p class="cvclaim">Confronta i prezzi di 8 tour operator: ${ops}. Volo e soggiorno, prezzi a persona, aggiornati ogni settimana.</p>
 
   <h2>Scegli la meta e vedi i prezzi</h2><p class="mute">Tocca una meta per confrontare i tour operator.</p>
   <div class="lm conbtn" id="tgrid">${v.map((t,i)=>`<button type="button" data-i="${i}"><span class="tx"><b>${META[t.k].n}</b><span class="p">da ${eur(Math.round(t.best.o.p/2))} <small>a persona</small></span><small>${t.best.o.d}</small></span><span class="vai">Vai alle offerte →</span></button>`).join('')}</div></div>`;
