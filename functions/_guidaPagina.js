@@ -1,5 +1,6 @@
 import {esc,pa,MESI,linkMesi,combinazioni,STILE_MESI,faqDati} from './_meta.js';
 import {EXTRA,VALIGIA} from './_guida.js';
+import {sezioneConosci} from './_conosci.js';
 class Testo{constructor(t){this.t=t}element(e){e.setInnerContent(this.t)}}
 class Attr{constructor(a,v){this.a=a;this.v=v}element(e){e.setAttribute(this.a,this.v)}}
 const am=x=>(/^a/.test(x)?'ad ':'a ')+x;
@@ -45,6 +46,7 @@ export async function paginaGuida({request,env,key,m,sd,CAL,CALM}){
     .on('#t_intro',new Testo(intro))
     .on('header.hero',{element(e){e.after(b,{html:true})}})
     .on('head',{element(e){e.append(`<script>window.CV_DEST=${JSON.stringify(key)}</script>`,{html:true});e.append(`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(q=>({'@type':'Question',name:q.q,acceptedAnswer:{'@type':'Answer',text:q.a}}))}).replace(/</g,'\\u003c')}</script>`,{html:true})}})
+    .on('footer.foot',{element(e){const s=sezioneConosci(key,faq);if(s)e.before(s,{html:true})}})
     .transform(base);
   const h=new Headers(out.headers);h.set('content-type','text/html; charset=utf-8');h.set('cache-control','public, max-age=300');
   return new Response(out.body,{status:200,headers:h});
