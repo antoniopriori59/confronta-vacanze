@@ -50,7 +50,12 @@ export async function onRequestGet({request,env,params}){
     else b+=`<p>Le proposte per ${mese} vengono verificate circa 6 mesi prima della partenza: le trovi qui a partire da ${dalMese}; intanto i prezzi non ancora verificati sono disponibili sul sito del tour operator. Intanto puoi leggere il clima e le informazioni utili.</p>`;
   }
   b+=`<h3 class="csub">🌡️ Il clima ${am(mese)}</h3>`;
-  if(tm) b+=`<p>${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).${(EXTRA[key]||{}).ariaFonte?` <span class="mute">Fonte: ${esc(EXTRA[key].ariaFonte)}.</span>`:''}</p>`;
+  // dati del mese: aria, mare, alba e tramonto (gli stessi delle guide), così ogni pagina mese ha i suoi numeri
+  const X=EXTRA[key]||{},n1=v=>String(v).replace('.',','),mr=Array.isArray(X.mare)&&X.mare.length===12?X.mare[mi]:null,lu=Array.isArray(X.luce)&&X.luce.length===12?X.luce[mi]:null;
+  const fonti=[X.ariaFonte?'aria: '+X.ariaFonte:'',mr!=null&&X.mareFonte?'mare: '+X.mareFonte:''].filter(Boolean).join('; ');
+  if(tm||mr!=null||lu) b+=`<p>${tm?`${cap(am(mese))} la temperatura massima media dell'aria ${pa(m.n)} è di circa ${tm[mi]} °C (${am(prec)} ${tm[(mi+11)%12]} °C, ${am(succ)} ${tm[(mi+1)%12]} °C).`:''}${mr!=null?` Il mare è intorno ai ${n1(mr)} °C.`:''}${lu?` Il sole sorge verso le ${esc(lu[0])} e tramonta verso le ${esc(lu[1])}: circa ${n1(lu[2])} ore di luce.`:''}${fonti?` <span class="mute">Fonte ${esc(fonti)}.</span>`:''}</p>`;
+  {const r=[];if(tm)r.push(`<li><b>Aria:</b> ${tm[mi]} °C</li>`);if(mr!=null)r.push(`<li><b>Mare:</b> ${n1(mr)} °C</li>`);if(lu)r.push(`<li><b>Alba e tramonto:</b> ${esc(lu[0])} – ${esc(lu[1])}</li>`);if(m.volo)r.push(`<li><b>Volo da ${esc(A.n)}:</b> ${esc(m.volo)}</li>`);
+  if(r.length) b+=`<h3 class="csub">📅 ${cap(mese)} ${pa(m.n)} in breve</h3><ul class="facts2">${r.join('')}</ul>`;}
   const f=[];if(m.volo)f.push(`<li><b>Volo:</b> ${esc(m.volo)}</li>`);if(m.fuso)f.push(`<li><b>Fuso orario rispetto all'Italia:</b> ${esc(m.fuso)}</li>`);if(m.doc)f.push(`<li><b>Documenti per i cittadini italiani:</b> ${esc(m.doc)}. Prima di partire verifica sempre su viaggiaresicuri.it.</li>`);
   if(f.length) b+=`<h3 class="csub">🧳 Informazioni utili</h3><ul class="facts2">${f.join('')}</ul>`;
   const gr=gruppoDi(key);if(gr)b+=`<p class="mlink"><a href="/confronto/${gr[0]}/${mese}">${esc(gr[1].n)} ${am(mese)}: le mete a confronto</a></p>`;
