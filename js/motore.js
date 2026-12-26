@@ -414,7 +414,7 @@ fetch('/api/dati',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{
   if(j.CAL)CAL=j.CAL;
   if(j.CALM)CALM=j.CALM;
   if(j.RIL&&j.RIL.data)RIL=j.RIL;
-  const T=j.TESTI||{};const N6=x=>String(x).replace(/\b(sei|6) tour operator/gi,'8 tour operator');for(const k of['titolo','intro','footer'])if(T[k])T[k]=N6(T[k]);if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer)$('#t_foot').textContent=T.footer;
+  const T=j.TESTI||{};const N6=x=>String(x).replace(/\b(sei|6) tour operator/gi,'8 tour operator');for(const k of['titolo','intro','footer'])if(T[k])T[k]=N6(T[k]);if(!window.CV_DEST){if(T.titolo)$('#t_tit').textContent=T.titolo;if(T.intro)$('#t_intro').textContent=T.intro;}if(T.footer&&$('#t_foot'))$('#t_foot').textContent=T.footer;
   lastWx='';render();meteo();lastMinute();metePrezzi();copertura();
 }).catch(()=>{});
 /* Ricerca con la voce: riconoscimento del browser in italiano; compila i campi e avvia la ricerca */
