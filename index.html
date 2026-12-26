@@ -348,6 +348,7 @@ html.casa .voce{display:none!important}
 .lm.conbtn .vai{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:transparent;border:1.5px solid var(--lag);color:var(--lag);font:700 15px Inter,sans-serif;white-space:nowrap}
 .lm.conbtn button:hover .vai{background:var(--lag);color:#fff}
 @media(max-width:420px){.lm.conbtn .vai{padding:0 12px;font-size:14px}}
+.dotit{color:#e46f2b}.brand .dotit{color:#f08a4b}
 </style>
 </head>
 <body>
@@ -357,7 +358,7 @@ html.casa .voce{display:none!important}
   <div class="wrap">
     <a class="back" id="backhome" href="/" hidden aria-label="Torna alla home page">← Torna alla home</a>
     <div class="htop"><div>
-    <a class="brand" href="/" style="display:block;text-decoration:none"><b>Confronta</b>Vacanze</a>
+    <a class="brand" href="/" style="display:block;text-decoration:none"><b>Confronta</b>Vacanze<span class="dotit">.it</span></a>
     <h1 id="t_tit">Le proposte di 8 tour operator, in un'unica ricerca</h1>
     <p id="t_intro">Scegli meta, aeroporto, data e persone: ti mostriamo le proposte di Alpitour, Eden Viaggi, Francorosso, Futura, I Grandi Viaggi, Nicolaus, Valtur e Veratour, e le crociere di Costa e MSC, in un'unica pagina. Ogni proposta è diversa per albergo e trattamento: scegli quella giusta per te e prenota sul sito del tour operator o in agenzia di viaggi.</p>
     <p class="dapr" id="dapr" hidden><span class="v" id="dapr_v"></span><a href="#ris" id="dapr_a">Vedi le proposte ↓</a></p>
@@ -466,7 +467,7 @@ document.getElementById('dapr_a').onclick=function(e){e.preventDefault();main.sc
     <div class="lm" id="lmgrid"></div>
   </div>
 </section>
-<script>if(!window.CV_DEST){var lm=document.getElementById('lastminute'),hd=document.querySelector('header.hero');if(lm&&hd){hd.before(lm);var w=lm.querySelector('.wrap');if(w)w.insertAdjacentHTML('afterbegin','<a class="lmbrand" href="/"><b>Confronta</b>Vacanze</a>')}}</script>
+<script>if(!window.CV_DEST){var lm=document.getElementById('lastminute'),hd=document.querySelector('header.hero');if(lm&&hd){hd.before(lm);var w=lm.querySelector('.wrap');if(w)w.insertAdjacentHTML('afterbegin','<a class="lmbrand" href="/"><b>Confronta</b>Vacanze<span class="dotit">.it</span></a>')}}</script>
 
 <section class="band cruise" id="crociere">
   <div class="wrap">
@@ -560,7 +561,7 @@ document.getElementById('dapr_a').onclick=function(e){e.preventDefault();main.sc
   </div>
 </footer>
 
-<script src="/js/motore.js?v=20261226" defer></script>
+<script src="/js/motore.js?v=20261227" defer></script>
 <div class="cc" id="cc" role="dialog" aria-live="polite" aria-label="Cookie">
   <p>Usiamo cookie di statistica (Google Analytics) per capire come viene usato il sito. Li attiviamo solo se accetti. <a href="/privacy">Privacy e cookie</a></p>
   <div class="b"><button class="no" id="cc_no">Rifiuta</button><button class="si" id="cc_si">Accetta</button></div>
